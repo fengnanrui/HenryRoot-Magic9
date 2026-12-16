@@ -1,0 +1,41 @@
+name: Bug report
+description: 提交问题或兼容性反馈
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: HenryRoot 版本
+      placeholder: "例如 1.41-magic9.9 (51)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 机型和系统版本
+      placeholder: "例如 荣耀 Magic9 / MagicOS 11"
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: 内核版本
+      placeholder: "可在 App 关于页/内核载荷页复制"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 请描述操作步骤、预期结果和实际现象；相机/模块问题请附记录页日志或 logcat。
+    validations:
+      required: true
+  - type: dropdown
+    id: root
+    attributes:
+      label: Root 管理器
+      options:
+        - KernelSU 官方版
+        - KernelSU Next
+        - 未 Root / 不确定

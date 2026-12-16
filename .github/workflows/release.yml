@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build-tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          echo "$ANDROID_SDK_ROOT/build-tools/34.0.0" >> "$GITHUB_PATH"
+
+      - name: Build APK
+        run: |
+          chmod +x build.sh
+          bash build.sh
+
+      - name: Stage release asset
+        run: |
+          VERSION=$(grep -m1 -o 'android:versionName="[^"]*"' app/AndroidManifest.xml | sed 's/.*="//;s/"//')
+          mkdir -p dist
+          cp out/HenryRoot-Magic9.apk "dist/HenryRoot-Magic9-v${VERSION}.apk"
+          (cd dist && sha256sum "HenryRoot-Magic9-v${VERSION}.apk" > SHA256SUMS)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/HenryRoot-Magic9-*.apk
+            dist/SHA256SUMS
+          generate_release_notes: true

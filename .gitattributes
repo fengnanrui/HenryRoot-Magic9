@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.apk binary
+*.keystore binary
+*.png binary
+*.jpg binary
+*.dex binary
+*.so binary
+*.der binary
+*.pk8 binary
+*.jar binary
+*.zip binary
