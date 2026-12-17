@@ -6,11 +6,11 @@
 |---|---|
 | App 名称 | HenryRoot |
 | 项目 / 仓库 | HenryRoot-Magic9 · `fengnanrui/HenryRoot-Magic9` |
-| 版本名 | `1.41-magic9.10` |
-| versionCode | `52` |
+| 版本名 | `1.41-magic9.11` |
+| versionCode | `53` |
 | 应用包名 | `com.aap.temproot.magic9`（固定，与官方 `com.aap.temproot` 共存） |
-| APK 文件 | `release/HenryRoot-Magic9-v1.41-magic9.10.apk` |
-| APK SHA-256 | `1502ab6626b997860e6c8d404a3d76bb3c371f1a0786c4ced2ce89aebde4b572`（18399879 字节） |
+| APK 文件 | `release/HenryRoot-Magic9-v1.41-magic9.11.apk` |
+| APK SHA-256 | `5c4bb4b78bb94d6da5c2adc52a4a3c6f098db4a1c9d73173498b57d6a7ec7a05`（28781414 字节） |
 | 签名方案 | APK Signature Scheme v3（`signing/app.keystore`，alias `honor`） |
 | 管理器 APK | `manager/KernelSU_v3.3.2_32767-release.apk`（SHA-256 `6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790`） |
 
@@ -30,9 +30,52 @@
   - `src/kernelsu/assets/syms/AAP-125.txt` → `app/assets/cve125/ko_syms-125.txt`：`5d60e3d8e2c2f5262d1e19599070c0b20e82970196ce5ca70d46cee37dff229c`（7824 字节；不要与 HOneClick 通用 `assets/ko_syms-125.txt` 的 `57ffa303…` 混淆）
   - `src/kernelsu/assets/lkm/AAP-125.ko` → `app/assets/cve125/ksu-template-125.ko`：`fc3827ea54cc4393451a9509ef79b37fddff4649c4a5ae849277c14691679dc6`（405309 字节；`vermagic=6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`，模块声明 GPL）
   - `assets/ksu_grant`：`ddb5fa4ab100f49e24248423983a7875b34ffa0d3efc649a76ee5e38271e0d4f`（418248 字节）；`assets/ksu_grant.sh`：`20eb77f225b91c344c1d8d7e99f029f570fe649b1c74bc59f9c0f31b91858271`；`assets/root_stage.sh`：`15f6840970a97ceb9d0876dc8061a3934a6585001f3853a8366b9481f0a1b20d`
-  - HOneClick 的 `ko_patch.c` 为 GPL-2.0-only；`exp125` 属上游研究代码，HOneClick 对其再分发许可未单独明确（个人研究用途）；Honor 固件派生符号数据无开源许可声明。许可证与声明副本见 `licenses/HOneClick-LICENSE`、`licenses/HOneClick-THIRD-PARTY-NOTICES.md`。
+  - **MLM-125（g52d15df，v1.41-magic9.11）**：`assets/exp/MLM-125` → `app/assets/cve125-mlm/exp125`：`2604166f166e3db6f4aa3eab1295475aa42cb9a0911d186e984bbbcd24a44ad1`（442248 字节）；`src/kernelsu/assets/syms/MLM-125.txt` → `app/assets/cve125-mlm/ko_syms-125.txt`：`33f722378dcdefcb6b94f39cdc096a2e45442cf9cb6bd844a49c58ef67f54639`（7824 字节）；`src/kernelsu/assets/lkm/MLM-125.ko` → `app/assets/cve125-mlm/ksu-template-125.ko`：`20cb0c18b24fd7788235e6cfdaa0d77c432f21071a453d52cc0f8a873bf30fff`（405309 字节，含 `vermagic=6.12.81-android16-6-g52d15df5db87-abogki576042287-4k`）。其余 4 个文件与 AAP-125 同哈希。
+  - **v1.41-magic9.11 其余 14 个内置 125 家族适配（全部来自 HOneClick 2.1-beta2）**：
+  - 公共文件（所有目录同哈希）：`ko_patch` `2d39eec056f5893c794fb7fe96cb4dc237418d961e2d83ee5f54b456aa99b36e`（420520 字节）、`ksu_grant` `ddb5fa4ab100f49e24248423983a7875b34ffa0d3efc649a76ee5e38271e0d4f`（418248 字节）、`ksu_grant.sh` `20eb77f225b91c344c1d8d7e99f029f570fe649b1c74bc59f9c0f31b91858271`（122 字节）、`root_stage.sh` `15f6840970a97ceb9d0876dc8061a3934a6585001f3853a8366b9481f0a1b20d`（476 字节）。
+  - 各目录逐文件 SHA-256（`exp125` / `ko_syms-125.txt` / `ksu-template-125.ko`，来源分别为 `assets/exp/<TAG>`、`src/kernelsu/assets/syms/<TAG>.txt`、`src/kernelsu/assets/lkm/<TAG>.ko`；WKL 例外见下）：
+
+| HOneClick tag | 目标内核 release | 资产目录 | `exp125` SHA-256 | `ko_syms-125.txt` SHA-256 | `ksu-template-125.ko` SHA-256 |
+|---|---|---|---|---|---|
+| `AAP-125` | `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k` | `cve125` | `d285482a5a971bc8810a85b21faed2ae8cf9451ece22932c58210740aae59087` | `5d60e3d8e2c2f5262d1e19599070c0b20e82970196ce5ca70d46cee37dff229c` | `fc3827ea54cc4393451a9509ef79b37fddff4649c4a5ae849277c14691679dc6` |
+| `MLM-125` | `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k` | `cve125-mlm` | `2604166f166e3db6f4aa3eab1295475aa42cb9a0911d186e984bbbcd24a44ad1` | `33f722378dcdefcb6b94f39cdc096a2e45442cf9cb6bd844a49c58ef67f54639` | `20cb0c18b24fd7788235e6cfdaa0d77c432f21071a453d52cc0f8a873bf30fff` |
+| `AAK-125` | `6.6.139-android15-8-g160d27909d27-abogki586174352-4k` | `cve125-aak` | `cf10cc36a0ac02948afebcf7a0aea1a81f12940b65788820059e7eb2ffe69104` | `b63a34cb984e1d04782922eb2a09b2f8d453803811713ff60650df25ab3f44e5` | `b8937dbdb9c746cce2c00a2313df3a825e9362ef22c327cdefcdb17b1fc1c004` |
+| `BRM-125` | `6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k` | `cve125-brm` | `ee768f2562b3fc460415b8b63f1d5306d15932f1c4272913bc6cb5a4050b80c4` | `5298606148d58b21f42a59dcb4c50c278968a163a8c76ae12a47da1d68f27a80` | `1340144725d214bb2a020b6355b0020fbc5cc73968b166f2d121ea2a59f4e1dd` |
+| `BRS-125` | `6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k` | `cve125-brs` | `82db58cc556de97a7219df6aa2a4b628ddf68f73b30f10e7a44ca3707c36255a` | `f3cecee115526444de9df19a5fb572a6a723130fbda46bd20437690920ad3d8c` | `06ad470cb1640cfa56abd20975e25fea7780b59199479530c2a075615300a293` |
+| `BVL-125` | `6.1.157-android14-11-geea2a15bc40e` | `cve125-bvl` | `6109bb699bab1c3e5f0061796c55135f940c2f45d69d29acad0e3e88f13add99` | `a747ef517d961fb1b09cc73d399a9068da6d29641d6d1af5929717d1eceb512d` | `cfd9a5421c81deeb1f5751553cb93687941002774682f6ff5b62bb79a08ed586` |
+| `CGA-125` | `6.1.157-android14-11-g2089e0a5e930` | `cve125-cga` | `a37258792929f501833ec855eed24913192f79082b3cd10d2805585dbf7cf57f` | `6d534cc44afcdcfd0b72cdbb1f725253591b5c1fad8af1df8e190b30f5181e3a` | `20a35d8c5537e839807495063c658a79f7114c31834eec816cca8746ea2808c8` |
+| `CGL-125` | `6.1.157-android14-11-g17aaa32c57d4` | `cve125-cgl` | `75dd2ee35a312c8ff5afe361eaa3621444c9d8c6d053a30b9346f78842a7bb63` | `6d534cc44afcdcfd0b72cdbb1f725253591b5c1fad8af1df8e190b30f5181e3a` | `447d532176802539bad7ae3d407e355139c9de9287ce913b51547d802af5c06b` |
+| `DNP-125` | `6.1.157-android14-11-ge27fb19dd3b8` | `cve125-dnp` | `5727523f651ad725baf3b17f7d5b3b954c20ba9e2d13419d048c994b426a8756` | `8e58ff10173a32f0b7e80d145be06406bd34a799d2fe265058aaa1243cf90176` | `c8672940dffa6e2813ca854d149c72317645e78b8cf885929d517433b29494c5` |
+| `ELI-125` | `5.15.194-android13-8-00038-g853eb7b6b965-ab15936612` | `cve125-eli` | `016b880b4296684c341085adbced62cd6196e718e1c235e44fb3a42009443399` | `0cf680a5fc9543cd25b36d69e18d58e98c2c0abe62722b20108e8b65cd4c8569` | `7df3bb0c6d09d01eee19972df0afa6a01f1859959617fdf4728032f496a19af6` |
+| `FCP-125` | `6.1.157-android14-11-g0587e0ec075e` | `cve125-fcp` | `ac17b1d6125c521b84bcab36d01596133d01a7b809ac2310ebad96c4d3f05f04` | `a747ef517d961fb1b09cc73d399a9068da6d29641d6d1af5929717d1eceb512d` | `7bf545a7b12c05fc7730a4eada5569d7b8724a20ba0bf9c9f509eccd2c1a3d2f` |
+| `PGS-125` | `5.15.194-android13-8-gd1cdcc28f0f7` | `cve125-pgs` | `a503719cb6752f567d590cfcab9969bd9195617af2c181b6a3ad5187526c44e1` | `9f443473f3d9a5f2c49063bbc36df76fa8333823c217df30f5b57b2275934491` | `2a55943abd971a48822ede0c5904b086b3e85b6206a366003e775c8f263c3a59` |
+| `ROD2-125` | `6.1.157-android14-11-gce4c681b9fb2` | `cve125-rod2` | `47d72c19ddb77751ff745f5b388f2af5d6a5a146700288bb9471e171021cea34` | `e7cfbf0ee25fb0832f79aac406a0fc5d0e4a0328347f5976c51ca233bdf8e482` | `b22f406c95c31861d8b03d62a2c1cdd03a66a8fb1a076b617f582a7e03d7e0b8` |
+| `ROL-125` | `6.1.157-android14-11-gff6ee03ef986` | `cve125-rol` | `c52dbb4e08b1bd2183a7d987def667625352e8434d769d992a04bd9e43301ee9` | `d03d2d772e9eae24c38c6e1ef2ca83315427ccf04b2a9b637e6e84072495eaf8` | `4f3e8815a4887809efaa326f9c48a74ebb44421a2c7e20bd4d0bf69a68b8ef98` |
+| `VKJ-125` | `6.6.118-android15-8-gc901ea41aa32-ab15981388-4k` | `cve125-vkj` | `8d6ce1c57c5deb445ff1ce2df17886ff893dd110cabe68511e66709381aad9d3` | `9bdda51f9c2969f9e3a7c1ecb4453747519e9f5876e9015c7524c06d1561473e` | `d807950799c1738556d0f567c7e7057b7f382b3dfb82000c9b5fb321efdc1314` |
+| `WKL-125/117` | `6.18.21-android17-5-gfee2325de189-abogki572422516-4k` | `cve117-wkl` | `013031d5c796e47d70b904981d6ccdf26874211a1c14589eea5b9ea41ffbf8b2` | `20c62afc0228d88a83d787eb050ac3cf04b9ea70d5d71c3b22c889f069a3b8f6` | `26433548545462371dc73ade02b7c99d4f3647f821c9eef9aee66774cdab5a84` |
+
+  - `WKL-125/117` 按 HOneClick `RUNTIME_ASSETS.md` / `docs/99491-125/README.md` 复用 117 资产：`assets/exp117`、`src/kernelsu/assets/ko_syms-117.txt`、`src/kernelsu/assets/ksu-template-117.ko`（均复制到 `app/assets/cve117-wkl/` 并改名为统一文件名）。
+  - 每个内置适配目录同时复制 `LICENSE` 与 `THIRD-PARTY-NOTICES.md`；HOneClick 的 `ko_patch.c` 为 GPL-2.0-only；`exp125` 属上游研究代码，HOneClick 对其再分发许可未单独明确（个人研究用途）；Honor 固件派生符号数据无开源许可声明。许可证与声明副本见 `licenses/HOneClick-LICENSE`、`licenses/HOneClick-THIRD-PARTY-NOTICES.md` 及各 `app/assets/cve125*/`、`app/assets/cve117-wkl/` 目录。
 - 漏洞链与公开研究：CVE-2026-99491（主链）、CVE-2026-98260（备用）、CVE-2026-53361（备用）；公开适配参考 HOneClick、woshigenm/CVE-2026-98260、Aoki-Shinshi/CVE-2026-53361（许可见各自资产目录）。
 - 运行通道：[Shizuku](https://github.com/RikkaApps/Shizuku) / Shizuku-Next、无线调试、USB ADB。
+
+## v1.41-magic9.11 (53) 多内核扩展、外置适配包与放开按钮门槛
+
+- **代码改动**：
+  - `Assets.java`：新增 `EMBEDDED_125`（16 个内核 release → 资产目录 / tag）与 `embedded125Tag()` / `embedded125Prefix()` / `isEmbedded125()`；`extract125(ctx, release)` 优先外置包，其次按 release 选择 16 个内置适配之一，最后回退 AAP-125；保留 `externalPackDir()`、`has125Pack()`、`copyFile()`；外置目录为 `getExternalFilesDir(null)/kernels/<release>/`，要求 7 个必选文件非空，可选 `ksud`，目录名拒绝 `/` 与 `..`。
+  - `MainActivity.java`：`is125Kernel()` 支持全部 16 个内置适配 + 外置包；`kernelAdapterLabel()` / `kernelAdapterShort()` 外置包优先于同名内置 release，其余显示 `g<hash> / <TAG>`；`KERNELS` 扩至 26 个内核、`MODEL_VERSIONS` 扩至 50 条机型/内核映射（HOneClick 36 个 11.0.0.125 构建的代表性型号，含多个前缀/共用机型）；`supportsKernel(99491)` 自动接受所有内置适配与外置包；`configureMagic9Defaults()` 对 Magic9 匹配任意已适配当前内核；启动时扫描外置包并写日志。
+  - **放开按钮门槛**：`run()` 开始时若所选目标与当前内核不一致，只要 `preferredChainForKernel(currentKernel())` 非空，就自动把 `targetKernelRelease` / `targetKernelShort` 对齐当前内核、保存并继续提权；仅当前内核无载荷时阻断。漏洞链摘要、关于/支持机型/数据库对话框文案同步为“125 家族 16 内核”。
+  - 新增 `tools/make-125-pack.sh`，从 HOneClick 目录按 tag 生成外置包并校验文件、计算 SHA-256、打印推送命令。
+- **资产来源**：全部来自 [HOneClick](https://github.com/superboyyy/HOneClick) v2.1-beta2；16 个内置适配文件的来源路径与 SHA-256 见上方“上游来源”表。每个适配目录包含 `exp125`、`ko_patch`、`ko_syms-125.txt`、`ksu-template-125.ko`、`ksu_grant`、`ksu_grant.sh`、`root_stage.sh`、`LICENSE`、`THIRD-PARTY-NOTICES.md`。
+- **覆盖内核**：`5.15.194`（ELI/PGS）、`6.1.157`（BVL/CGA/CGL/DNP/FCP/ROD2/ROL）、`6.6.118`（VKJ）、`6.6.139`（AAK/BRS）、`6.12.81`（AAP/MLM）、`6.18.21`（BRM/WKL-117）；上游备注：PGS/PGT/PGT20 cred trace 可能不可用、ROL cred_link 为实验性、WKL 复用 117 资产。除 `g142` 与 `g890797 / AAP-125` 外，其余均为上游实验状态，未在本机逐内核实机验证。
+- **版本/构建**：`1.41-magic9.11 (53)`；APK 28,781,414 字节，SHA-256 `5c4bb4b78bb94d6da5c2adc52a4a3c6f098db4a1c9d73173498b57d6a7ec7a05`；v3 签名通过；`aapt2` 确认 versionCode 53 / versionName 1.41-magic9.11；APK 内共 16 个 `cve125*` / `cve117-wkl` 资产目录。
+- **外置包生成测试**：`tools/make-125-pack.sh` 对 `AAP-125` 与 `MLM-125` 均成功生成 7+ 文件包并输出预期 SHA-256；LKM vermagic 检查对 MLM 找到 `6.12.81-android16-6-g52d15df5db87-abogki576042287-4k`。
+- **实机验证（外置适配包路径，2026-12-18，Magic9 MLY-AN00 / MagicOS 11.0.0.130 / g890797）**：
+  - 将 AAP-125 的 7 个文件推到 `/sdcard/Android/data/com.aap.temproot.magic9/files/kernels/6.12.81-android16-6-g890797cbdad4-abogki586174351-4k/` 后启动 App，界面显示 `内核已匹配 外置适配包（g890797cbdad4）`；日志出现 `[*] 检测到外置内核适配包: 外置适配包 / g890797cbdad4`。
+  - 开机 528 秒（约 8 分 48 秒）点击“开始提权”，日志显示 `[*] 使用 外置适配包 / g890797cbdad4 适配载荷（Magic9）`、`[*] 125 资源已解出`、`[*] 部署 125 工作目录`、`[*] 执行 CVE-2026-99491（外置适配包 / g890797cbdad4 / Magic9）…`。
+  - Root 后检查：`/proc/modules` 出现 `kernelsu ... Live`；`su -c id` 为 `uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0`；`getenforce=Enforcing`；`su -c /data/adb/ksud -V` 为 `ksud 3.3.2 (uapi: 7)`；`dumpsys media.camera` 为 `Number of camera devices: 23`。
+  - `temp_root.xml`：`target_kernel_short=g890797`、`target_kernel_release=6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`、`chain=cve99491`、`manager=me.weishu.kernelsu`；`root_history` 记录 `[12-18 00:12:35] 越狱成功（KernelSU）`、`[12-18 00:12:56] 越狱后处理：相机已修复；荣耀遥测已处理；运营商信息收集已处理；行为认证 / 反作弊已处理；`。
+  - 最终 APK 已覆盖安装并启动确认：界面显示版本 `1.41-magic9.11` 与“主链 · g142/g890797 已验证 · 125 家族 16 内核”；已有 Root 状态保持（`uid=0`、`Enforcing`、camera devices=23）。其余 15 个内置内核未在本机逐一切换实机验证。
 
 ## v1.41-magic9.10 (52) 新内核适配与实机验证
 
@@ -81,3 +124,4 @@
 - v1.41-magic9.8 及之前版本完成了原版 KernelSU 提权、相机对照、默认组件卸载/恢复与 UI 四页 review。
 - v1.41-magic9.9 已完成本地构建、版本/签名校验，但未在设备端完成覆盖安装后的二次 UI 回归；该版仅调整版本号、仓库地址、文案与命名。
 - v1.41-magic9.10 已完成升级后 g890797 的最终 APK 干净重启实机验证（Shizuku 通道），g142 分支与 KernelSU Next 分支未在本次升级后重测；USB 电脑端 g890797 载荷未单独实测。
+- v1.41-magic9.11 的 16 个内置 125 家族适配中，仅 g890797 / AAP-125 在本机实机验证；其余 15 个内置适配（含 MLM-125）为 HOneClick 上游适配/实验状态，未在对应内核真机验证。g890797 的外置适配包路径已于 2026-12-18 实机验证成功（见上）。

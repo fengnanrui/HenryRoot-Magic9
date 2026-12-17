@@ -65,6 +65,7 @@ import java.text.SimpleDateFormat;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
@@ -82,6 +83,10 @@ public class MainActivity extends Activity {
             "6.12.58-android16-6-g142ddad31e60-abogki576095858-4k";
     private static final String REL_125 =
             "6.12.81-android16-6-g890797cbdad4-abogki586174351-4k";
+    private static final String REL_125_MLM =
+            "6.12.81-android16-6-g52d15df5db87-abogki576042287-4k";
+    // Kernel releases with a valid external 125 pack under files/kernels/<release>/
+    private static final HashSet<String> EXTERNAL_125_PACKS = new HashSet<String>();
     private static final int MIN_UPTIME_SEC = 300;
 
     private static int C_BG = Color.parseColor("#090B0D");
@@ -122,7 +127,7 @@ public class MainActivity extends Activity {
             {"6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k",
                     "上游实验适配", "实验适配", "0"},
             {"6.12.81-android16-6-g52d15df5db87-abogki576042287-4k",
-                    "上游实验适配", "实验适配", "0"},
+                    "HOneClick MLM-125（上游适配）", "实验适配", "0"},
             {"6.12.38-android16-5-g4b3671e1f5b7-abogki460618149-4k",
                     "上游实验适配", "实验适配", "0"},
             {"6.12.38-android16-5-gfde7767f6ef6-abogki481467632-4k",
@@ -130,7 +135,7 @@ public class MainActivity extends Activity {
             {"6.12.23-android16-5-gcd85666d7884-abogki452537391-4k",
                     "上游实验适配", "实验适配", "0"},
             {"6.18.21-android17-5-gfee2325de189-abogki572422516-4k",
-                    "上游实验适配", "实验适配", "0"},
+                    "HOneClick WKL-125/117（上游适配）", "实验适配", "0"},
             {"6.18.21-android17-5-g928d1bb4f1d7-abogki542339678-4k",
                     "上游实验适配", "实验适配", "0"},
             {"6.6.89-android15-8-g082e5a98dac1-abogki463734347-4k",
@@ -144,7 +149,31 @@ public class MainActivity extends Activity {
             {"6.12.81-android16-6-g890797cbdad4-abogki586174351-4k",
                     "Magic9 / AAP-125（实机验证）", "已验证", "1"},
             {"6.6.139-android15-8-g160d27909d27-abogki586174352-4k",
-                    "HOneClick 公开适配", "实验适配", "0"}
+                    "HOneClick AAK-125（上游适配）", "实验适配", "0"},
+            {"6.18.21-android17-5-gd8d5fa48deb7-abogki586114169-4k",
+                    "HOneClick BRM-125（上游适配）", "实验适配", "0"},
+            {"6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k",
+                    "HOneClick BRS-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-geea2a15bc40e",
+                    "HOneClick BVL-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-g2089e0a5e930",
+                    "HOneClick CGA-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-g17aaa32c57d4",
+                    "HOneClick CGL-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-ge27fb19dd3b8",
+                    "HOneClick DNP-125（上游适配）", "实验适配", "0"},
+            {"5.15.194-android13-8-00038-g853eb7b6b965-ab15936612",
+                    "HOneClick ELI-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-g0587e0ec075e",
+                    "HOneClick FCP-125（上游适配）", "实验适配", "0"},
+            {"5.15.194-android13-8-gd1cdcc28f0f7",
+                    "HOneClick PGS-125（上游实验）", "实验适配", "0"},
+            {"6.1.157-android14-11-gce4c681b9fb2",
+                    "HOneClick ROD2-125（上游适配）", "实验适配", "0"},
+            {"6.1.157-android14-11-gff6ee03ef986",
+                    "HOneClick ROL-125（上游实验）", "实验适配", "0"},
+            {"6.6.118-android15-8-gc901ea41aa32-ab15981388-4k",
+                    "HOneClick VKJ-125（上游适配）", "实验适配", "0"}
     };
 
     // device name, model code, verification note, kernel short build
@@ -156,7 +185,8 @@ public class MainActivity extends Activity {
     // Public model/kernel mappings; these are experimental until a matching
     // payload is validated on the exact kernel build.
     private static final String[][] EXPERIMENTAL_MODELS = {
-            {"荣耀 Magic9", "MLY-AN00", "g890797 已验证", "g142 / g3a7ac / g890797"},
+            {"荣耀 Magic9", "MLY-AN00", "g890797 已实机验证 · g52d15df 上游适配", "g142 / g3a7ac / g52d15df / g890797"},
+            {"荣耀 Magic9 超能版", "MLM-AN00", "上游适配", "g52d15df"},
             {"荣耀 Magic9 Pro Max", "WKL-AN20 / WKL-AN80", "实验适配", "g928 / gfee"},
             {"荣耀 Magic8 Pro Air", "LDY-AN00", "实验适配", "g4b36"},
             {"荣耀 Magic8 Pro", "BKQ-AN10", "实验适配", "g3a7ac"},
@@ -175,7 +205,9 @@ public class MainActivity extends Activity {
             {"荣耀 MagicPad 3 Pro 13.3 英寸", "YLP-W00", "g890797"},
             {"荣耀 Magic9", "MLY-AN00", "g142"},
             {"荣耀 Magic9", "MLY-AN00", "g3a7ac"},
+            {"荣耀 Magic9", "MLY-AN00", "g52d15df"},
             {"荣耀 Magic9", "MLY-AN00", "g890797"},
+            {"荣耀 Magic9 超能版", "MLM-AN00", "g52d15df"},
             {"荣耀 Magic9 Pro Max", "WKL-AN20 / WKL-AN80", "g928"},
             {"荣耀 Magic9 Pro Max", "WKL-AN20 / WKL-AN80", "gfee"},
             {"荣耀 Magic8 Pro Air", "LDY-AN00", "g4b36"},
@@ -187,7 +219,35 @@ public class MainActivity extends Activity {
             {"荣耀 WIN RT2", "BRT-AN00", "g3a7ac"},
             {"荣耀 WIN RT2", "BRT-AN00", "g890797"},
             {"荣耀 GT", "AMG-AN00", "g264"},
-            {"荣耀 X70", "MTN-AN00", "g19a"}
+            {"荣耀 X70", "MTN-AN00", "g19a"},
+            // HOneClick 2.1-beta2 11.0.0.125 upstream model/kernel coverage
+            {"荣耀 Robot Phone", "APH-AN00", "g890797"},
+            {"荣耀 WIN 平板", "HES-W00", "g890797"},
+            {"荣耀 Magic V6", "PNM-AN10", "g890797"},
+            {"荣耀 MagicPad 3 Pro 12.3 英寸", "YLE-W00", "g890797"},
+            {"荣耀 Magic V3", "FCP-AN10", "g0587e0"},
+            {"荣耀 Magic V5", "MBH-AN10", "g160d279"},
+            {"荣耀 Magic6", "BVL-AN00", "geea2a1"},
+            {"荣耀 400", "DNN-AN00", "g160d279"},
+            {"荣耀 400 Pro", "DNP-AN00", "ge27fb1"},
+            {"荣耀 200", "ELI-AN00", "g853eb7"},
+            {"荣耀 500", "MEY-AN00", "g160d279"},
+            {"荣耀 500 Pro", "MEP-AN00", "g160d279"},
+            {"荣耀 WIN2", "BRM-AN00", "gd8d5fa4"},
+            {"荣耀 WIN Turbo2", "BRS-AN00", "g51a21ba"},
+            {"荣耀 WIN Turbo / 荣耀 Power2", "SER-AN00", "g51a21ba"},
+            {"荣耀 600 Pro", "VKI-AN00", "g51a21ba"},
+            {"荣耀 600 超级版 / 元气版", "VKJ-AN00", "gc901ea"},
+            {"荣耀 600 超级版 / 元气版", "VKJ-AN00", "g160d279"},
+            {"荣耀 GT Pro", "PPG-AN00", "g160d279"},
+            {"荣耀 Magic7", "PTP-AN00", "g160d279"},
+            {"荣耀 MagicPad 3 13.3 英寸", "CGA-W00", "g2089e0"},
+            {"荣耀 MagicPad 3 12.5 英寸", "CGL-W00", "g17aaa3"},
+            {"荣耀平板 MagicPad 2 12.3", "ROD2-W09", "gce4c68"},
+            {"荣耀平板 10 Pro 11.5", "ROL-W00", "gff6ee0"},
+            {"荣耀 Magic5", "PGT-AN00", "gd1cdcc"},
+            {"荣耀 PGS（未确认）", "PGS-LGRPG1", "gd1cdcc"},
+            {"荣耀 PGT20（未确认）", "PGT20-LGRPG1", "gd1cdcc"}
     };
     private static final String AAP_MODEL = "AAP-AN00";
     private static final String CHAIN_99491 = "cve99491";
@@ -360,6 +420,7 @@ public class MainActivity extends Activity {
         Shell.init(this);
         Shell.setMode(getSharedPreferences("temp_root", Context.MODE_PRIVATE)
                 .getInt("channel", Shell.MODE_SHIZUKU));
+        scanExternalKernelPacks();
         selectedChain = getSharedPreferences("temp_root", Context.MODE_PRIVATE)
                 .getString("chain", CHAIN_99491);
         if (!CHAIN_53361.equals(selectedChain) && !CHAIN_98260.equals(selectedChain)) {
@@ -395,10 +456,13 @@ public class MainActivity extends Activity {
         } else if (Shell.isUsb()) {
             setStatus("状态：USB 调试：复制电脑命令并在电脑终端运行", "#D8B36C");
         } else if (supportsKernel(CHAIN_99491, kernel)) {
-            setStatus("状态：内核已匹配 " + (REL_125.equals(kernel) ? "g890797（Magic9）" : "g142")
+            setStatus("状态：内核已匹配 " + kernelAdapterShort(kernel)
                     + "，等待检查 Shizuku", "#D8B36C");
         } else {
             setStatus("状态：当前内核未匹配内置载荷", "#D88F8F");
+        }
+        if (EXTERNAL_125_PACKS.contains(kernel)) {
+            append("[*] 检测到外置内核适配包: " + kernelAdapterLabel(kernel) + "\n");
         }
         append("提示：Shizuku 或无线调试通道任选其一；重启后请至少等待 5 分钟再提权。\n");
         restoreRootSuccessHero();
@@ -492,6 +556,55 @@ public class MainActivity extends Activity {
             if (k[0].contains("-" + shortCode)) return k[0];
         }
         return "";
+    }
+
+    private static String kernelShortOf(String release) {
+        if (release == null || release.isEmpty()) return "—";
+        int gi = release.indexOf("-g");
+        if (gi >= 0) {
+            String tail = release.substring(gi + 2);
+            int dash = tail.indexOf('-');
+            return "g" + (dash > 0 ? tail.substring(0, dash) : tail);
+        }
+        return release;
+    }
+
+    /** 99491 125-family kernels: any embedded adapter or external pack. */
+    private static boolean is125Kernel(String release) {
+        return Assets.isEmbedded125(release) || EXTERNAL_125_PACKS.contains(release);
+    }
+
+    private static String kernelAdapterLabel(String release) {
+        if (EXTERNAL_125_PACKS.contains(release)) {
+            return "外置适配包 / " + kernelShortOf(release);
+        }
+        String tag = Assets.embedded125Tag(release);
+        if (tag != null) return kernelShortOf(release) + " / " + tag;
+        return "g142";
+    }
+
+    private static String kernelAdapterShort(String release) {
+        if (EXTERNAL_125_PACKS.contains(release)) {
+            return "外置适配包（" + kernelShortOf(release) + "）";
+        }
+        String tag = Assets.embedded125Tag(release);
+        if (tag != null) return kernelShortOf(release) + "（" + tag + "）";
+        return "g142";
+    }
+
+    /** Scan optional future-kernel packs under files/kernels/<uname-r>/. */
+    private void scanExternalKernelPacks() {
+        EXTERNAL_125_PACKS.clear();
+        File base = getExternalFilesDir(null);
+        if (base == null) return;
+        File root = new File(base, "kernels");
+        File[] dirs = root.listFiles();
+        if (dirs == null) return;
+        for (File d : dirs) {
+            if (d.isDirectory() && Assets.has125Pack(d)) {
+                EXTERNAL_125_PACKS.add(d.getName());
+            }
+        }
     }
 
     private void loadTargetSelection() {
@@ -1296,6 +1409,7 @@ public class MainActivity extends Activity {
         for (String[] k : KERNELS) {
             if (k[0].equals(release)) return k[2];
         }
+        if (EXTERNAL_125_PACKS.contains(release)) return "外置适配包";
         return "未在数据库";
     }
 
@@ -1323,6 +1437,7 @@ public class MainActivity extends Activity {
     private String trStatus(String status) {
         if ("已验证".equals(status)) return tr("已验证", "verified");
         if ("实验适配".equals(status)) return tr("实验适配", "experimental");
+        if ("外置适配包".equals(status)) return tr("外置适配包", "external pack");
         return tr(status, "not in database");
     }
 
@@ -1338,7 +1453,12 @@ public class MainActivity extends Activity {
         sb.append("98260: ").append(supportsKernel(CHAIN_98260, currentKernel())
                 ? tr("支持", "supported") : tr("不支持", "not supported")).append("\n");
         sb.append("53361: ").append(supportsKernel(CHAIN_53361, currentKernel())
-                ? tr("支持", "supported") : tr("不支持", "not supported")).append("\n\n");
+                ? tr("支持", "supported") : tr("不支持", "not supported")).append("\n");
+        if (!EXTERNAL_125_PACKS.isEmpty()) {
+            sb.append(tr("外置 125 适配包", "External 125 packs")).append(": ")
+                    .append(TextUtils.join(", ", EXTERNAL_125_PACKS)).append("\n");
+        }
+        sb.append("\n");
         sb.append(tr("机型 / 内核库", "Model / kernel database")).append(":\n");
         for (String[] r : MODEL_VERSIONS) {
             String release = kernelReleaseForShort(r[2]);
@@ -1537,6 +1657,10 @@ public class MainActivity extends Activity {
                 matchedRelease = release;
                 break;
             }
+        }
+        if (matchedShort == null && is125Kernel(actual)) {
+            matchedShort = kernelShortOf(actual);
+            matchedRelease = actual;
         }
         if (matchedShort == null) {
             matchedShort = "g890797";
@@ -1830,11 +1954,14 @@ public class MainActivity extends Activity {
         addNote(kcard, tr("已验证 2 个 · 上游实验适配 " + (KERNELS.length - 2) + " 个",
                 "2 verified · " + (KERNELS.length - 2) + " upstream experimental"));
         addNote(kcard, tr(
-                "主链 99491 内置 g142 与 g890797（Magic9 / AAP-125）完整载荷；备用链 53361 支持 g142，"
-                        + "98260 支持 g142 / g3a7ac / gfde。机型/内核完整列表在“检查数据库”中。",
-                "Main chain 99491 includes complete payloads for g142 and g890797 (Magic9 / AAP-125). "
-                        + "Fallback chain 53361 supports g142; 98260 supports g142 / g3a7ac / gfde. "
-                        + "See \"Check database\" for the full model/kernel list."));
+                "主链 99491 内置 g142 与 HOneClick 125 家族 16 个内核适配（AAP-125 实机验证）；也支持外置内核适配包；"
+                        + "未知新内核可把 125 适配包放到 files/kernels/<uname-r>/（详见文档）。"
+                        + "备用链 53361 支持 g142，98260 支持 g142 / g3a7ac / gfde。",
+                "Main chain 99491 bundles g142, g890797 (AAP-125) and g52d15df (MLM-125). "
+                        + "For a future kernel, drop a 125 pack into files/kernels/<uname-r>/. "
+                        + "Fallback chain 53361 supports g142; 98260 supports g142 / g3a7ac / gfde."));
+        addNote(kcard, tr("内置载荷在 APK 内；外置适配包目录可通过 Shizuku/ADB 写入应用外部目录。",
+                "Embedded payloads ship in the APK; external packs are read from the app external dir."));
 
         // ---- 清理 ----
         LinearLayout ccard = addCard(root);
@@ -2794,11 +2921,14 @@ public class MainActivity extends Activity {
         addNote(kcard, tr("已验证 2 个 · 上游实验适配 " + (KERNELS.length - 2) + " 个",
                 "2 verified · " + (KERNELS.length - 2) + " upstream experimental"));
         addNote(kcard, tr(
-                "主链 99491 内置 g142 与 g890797（Magic9 / AAP-125）完整载荷；备用链 53361 支持 g142，"
-                        + "98260 支持 g142 / g3a7ac / gfde。机型/内核完整列表在“检查数据库”中。",
-                "Main chain 99491 includes complete payloads for g142 and g890797 (Magic9 / AAP-125). "
-                        + "Fallback chain 53361 supports g142; 98260 supports g142 / g3a7ac / gfde. "
-                        + "See \"Check database\" for the full model/kernel list."));
+                "主链 99491 内置 g142 与 HOneClick 125 家族 16 个内核适配（AAP-125 实机验证）；也支持外置内核适配包；"
+                        + "未知新内核可把 125 适配包放到 files/kernels/<uname-r>/（详见文档）。"
+                        + "备用链 53361 支持 g142，98260 支持 g142 / g3a7ac / gfde。",
+                "Main chain 99491 bundles g142, g890797 (AAP-125) and g52d15df (MLM-125). "
+                        + "For a future kernel, drop a 125 pack into files/kernels/<uname-r>/. "
+                        + "Fallback chain 53361 supports g142; 98260 supports g142 / g3a7ac / gfde."));
+        addNote(kcard, tr("内置载荷在 APK 内；外置适配包目录可通过 Shizuku/ADB 写入应用外部目录。",
+                "Embedded payloads ship in the APK; external packs are read from the app external dir."));
 
         // ---- 清理 ----
         LinearLayout ccard = addCard(root);
@@ -2859,8 +2989,8 @@ public class MainActivity extends Activity {
         final String[] keys = {CHAIN_99491, CHAIN_98260, CHAIN_53361};
         final String[] titles = {"CVE-2026-99491", "CVE-2026-98260", "CVE-2026-53361"};
         final String[] subtitles = {
-                tr("主链 · 公开 2026-11-19 · g142 / g890797 已验证",
-                        "Main · published 2026-11-19 · g142 / g890797 verified"),
+                tr("主链 · 2026-11-19 · g142/g890797 已验证 · 125 家族 16 内核",
+                        "Main · 2026-11-19 · g142/g890797 verified · g52d15df upstream"),
                 tr("实验备用 · 公开 2026-10-06 · g142/g3a7ac/gfde",
                         "Fallback · published 2026-10-06 · g142/g3a7ac/gfde"),
                 tr("实验备用 · 公开 2026-07-04 · 仅 g142",
@@ -2946,11 +3076,15 @@ public class MainActivity extends Activity {
             chainSupport.setText(tr("支持机型（CVE-2026-99491）：\n"
                             + "已验证：荣耀 WIN（AAP-AN00）、荣耀 MagicPad 3 Pro 13.3 英寸（YLP-W00）、"
                             + "荣耀 Magic9（MLY-AN00，g890797）\n"
+                            + "上游适配：荣耀 Magic9 超能版 / Magic9（MLM-125，g52d15df）\n"
+                            + "外置适配包：任意新内核放入 files/kernels/<uname-r>/ 即可走 125 链\n"
                             + "实验适配：荣耀 Magic9 Pro Max、荣耀 Magic8 Pro Air、"
                             + "荣耀 Magic8 Pro、荣耀 WIN RT、荣耀 WIN RT2、荣耀 GT、荣耀 X70",
                     "Supported models (CVE-2026-99491):\n"
                             + "Verified: Honor WIN (AAP-AN00), Honor MagicPad 3 Pro 13.3-inch "
                             + "(YLP-W00), Honor Magic9 (MLY-AN00, g890797)\n"
+                            + "Upstream: Honor Magic9 Super Edition / Magic9 (MLM-125, g52d15df)\n"
+                            + "External pack: drop a 125 pack into files/kernels/<uname-r>/\n"
                             + "Experimental: Honor Magic9 Pro Max, "
                             + "Honor Magic8 Pro Air, Honor Magic8 Pro, Honor WIN RT, "
                             + "Honor WIN RT2, Honor GT, Honor X70"));
@@ -3063,7 +3197,7 @@ public class MainActivity extends Activity {
         if (chainSummary != null) {
             String cve = cveIdForChain(selectedChain);
             String kind = CHAIN_99491.equals(selectedChain)
-                    ? tr("主链 · g142 / g890797 已验证", "Main · g142 / g890797 verified")
+                    ? tr("主链 · g142/g890797 已验证 · 125 家族 16 内核", "Main · g142/g890797 verified · 16 embedded 125 kernels")
                     : tr("实验备用链", "Experimental fallback");
             chainSummary.setText("当前：" + cve + " · " + kind + (matched ? "" : tr(" · 内核不匹配", " · kernel mismatch")));
         }
@@ -3110,7 +3244,7 @@ public class MainActivity extends Activity {
     private static boolean supportsKernel(String chain, String kernel) {
         if (CHAIN_53361.equals(chain)) return REL.equals(kernel);
         if (CHAIN_99491.equals(chain)) {
-            return REL.equals(kernel) || REL_125.equals(kernel);
+            return REL.equals(kernel) || is125Kernel(kernel);
         }
         if (CHAIN_98260.equals(chain)) {
             for (String k : KERNELS_98260) {
@@ -5325,6 +5459,23 @@ public class MainActivity extends Activity {
     }
 
     private void run() {
+        // Relaxed matching: if the model/kernel selector is stale but the
+        // actual running kernel has a payload, use the actual kernel directly.
+        String actualRelease = currentKernel();
+        if (!actualRelease.equals(targetKernelRelease)
+                && preferredChainForKernel(actualRelease) != null) {
+            append("[*] 已自动对齐当前内核: " + kernelAdapterLabel(actualRelease) + "\n");
+            targetKernelRelease = actualRelease;
+            targetKernelShort = kernelShortOf(actualRelease);
+            if (targetModelName == null || targetModelName.isEmpty()) {
+                targetModelName = tr("当前设备", "Current device");
+            }
+            if (targetModelCode == null || targetModelCode.isEmpty()) {
+                targetModelCode = Build.MODEL;
+            }
+            saveTargetSelection();
+            updateQuickModel();
+        }
         String preferred = preferredChainForKernel(targetKernelRelease);
         if (preferred == null) {
             setStatus("状态：所选内核未内置载荷", "#D88F8F");
@@ -5365,7 +5516,10 @@ public class MainActivity extends Activity {
         }
         if (!supportsKernel(selectedChain, targetKernelRelease)) {
             String supported = CHAIN_98260.equals(selectedChain)
-                    ? String.join("\n", KERNELS_98260) : REL;
+                    ? String.join("\n", KERNELS_98260)
+                    : (REL + "\n" + REL_125 + "\n" + REL_125_MLM
+                            + "\nHOneClick 125 家族 " + Assets.EMBEDDED_125.length + " 个内核"
+                            + "\n或外置适配包: files/kernels/<uname-r>/");
             setStatus("状态：当前内核未匹配内置载荷", "#D88F8F");
             showDialog("当前内核未适配",
                     "当前漏洞链只支持以下内核：\n\n" + supported
@@ -5659,17 +5813,21 @@ public class MainActivity extends Activity {
                         return;
                     }
 
-                    // 3b) g890797 / AAP-125 (Magic9) uses HOneClick 2.1-beta's
-                    //     dedicated 99491 port and fixed /data/local/tmp names.
-                    if (REL_125.equals(targetKernelRelease)) {
+                    // 3b) 99491 125-family (any of the 16 embedded HOneClick
+                    //     adapters or an external future-kernel pack) uses dedicated
+                    //     99491 binaries and fixed /data/local/tmp names.
+                    if (is125Kernel(targetKernelRelease)) {
                         if (!KERNELSU_PKG.equals(chosen.pkg)) {
-                            append("[-] g890797 / AAP-125 适配目前仅支持 KernelSU 官方管理器\n");
-                            setStatus("状态：g890797 需要 KernelSU 官方管理器", "#D88F8F");
+                            append("[-] " + kernelAdapterLabel(targetKernelRelease)
+                                    + " 适配目前仅支持 KernelSU 官方管理器\n");
+                            setStatus("状态：" + kernelShortOf(targetKernelRelease)
+                                    + " 需要 KernelSU 官方管理器", "#D88F8F");
                             handled = true;
                             return;
                         }
-                        append("[*] 使用 g890797 / AAP-125 适配载荷（Magic9）\n");
-                        String src125 = Assets.extract125(MainActivity.this);
+                        append("[*] 使用 " + kernelAdapterLabel(targetKernelRelease)
+                                + " 适配载荷（Magic9）\n");
+                        String src125 = Assets.extract125(MainActivity.this, targetKernelRelease);
                         append("[*] 125 资源已解出\n");
                         String mv125 = "mkdir -p " + WORK
                                 + " && rm -rf " + WORK + "/cache"
@@ -5715,7 +5873,8 @@ public class MainActivity extends Activity {
                                 return;
                             }
                         }
-                        append("[*] 执行 CVE-2026-99491（AAP-125 / Magic9）…\n");
+                        append("[*] 执行 CVE-2026-99491（" + kernelAdapterLabel(targetKernelRelease)
+                                + " / Magic9）…\n");
                         ui.post(new Runnable() {
                             public void run() { showExecDialog(); }
                         });

@@ -1,6 +1,29 @@
 # 更新日志（CHANGELOG）
 
-当前版本：**v1.41-magic9.10 (52)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+当前版本：**v1.41-magic9.11 (53)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+
+## v1.41-magic9.11 (53) — 多内核扩展、未来内核外置适配包与放开按钮门槛
+
+- **内置 HOneClick 125 家族 16 个内核适配**：
+  - 新增 `app/assets/` 下 16 个适配目录：`cve125`（AAP-125）、`cve125-mlm`（MLM-125）、`cve125-aak`、`cve125-brm`、`cve125-brs`、`cve125-bvl`、`cve125-cga`、`cve125-cgl`、`cve125-dnp`、`cve125-eli`、`cve125-fcp`、`cve125-pgs`、`cve125-rod2`、`cve125-rol`、`cve125-vkj`，以及 `cve117-wkl`（WKL-125 复用 HOneClick 117 资产）。每个目录含 `exp125`、`ko_patch`、`ko_syms-125.txt`、`ksu-template-125.ko`、`ksu_grant`、`ksu_grant.sh`、`root_stage.sh`、`LICENSE`、`THIRD-PARTY-NOTICES.md`。
+  - `Assets.java` 新增 `EMBEDDED_125` 注册表（release → 资产目录 / tag）及 `embedded125Tag()` / `embedded125Prefix()` / `isEmbedded125()`；`extract125(ctx, release)` 改为按当前 release 选择对应内置资产（外置包仍最优先）。
+  - 覆盖内核：`5.15.194` ELI/PGS，`6.1.157` BVL/CGA/CGL/DNP/FCP/ROD2/ROL，`6.6.118` VKJ，`6.6.139` AAK/BRS，`6.12.81` AAP/MLM，`6.18.21` BRM/WKL（117）；`MainActivity` 的 `KERNELS` 扩至 26 个内核、`MODEL_VERSIONS` 扩至 50 条机型映射；每个内核按 `uname -r` 自动识别并走 KernelSU 官方 99491 分支。
+  - 验证状态：`AAP-125`（g890797）与 `g142` 已验证；其余 15 个内置适配为 HOneClick 2.1-beta2 上游适配/上游实验（未在本机逐内核实机验证）；上游注意 PGS/PGT/PGT20、ROL、WKL 的限制。
+- **外置内核适配包（面向未来 OTA 内核，无需重编 APK）**：
+  - App 启动时扫描 `/sdcard/Android/data/com.aap.temproot.magic9/files/kernels/<uname-r>/`；目录名与当前 `uname -r` 完全一致且包含 7 个非空文件（`exp125`、`ko_patch`、`ko_syms-125.txt`、`ksu-template-125.ko`、`ksu_grant`、`ksu_grant.sh`、`root_stage.sh`；可选 `ksud`）时登记为外置 125 适配包。
+  - `supportsKernel(99491)` 自动接受外置包内核；`Assets.extract125(ctx, release)` **优先**读取外置包（拷贝到 App 外部 `bin125/` 供 shell 使用），未提供 `ksud` 时使用内置原版 KernelSU v3.3.2 `ksud`；删除目录即回退内置资产。
+  - 日志提示 `检测到外置内核适配包: 外置适配包 / g<hash>`，状态显示 `外置适配包（g<hash>）`；`kernelAdapterLabel()` / `kernelAdapterShort()` 对外置包优先于同名内置 release 显示；仍仅支持原版 KernelSU 官方管理器和 99491 链。
+  - 新增 `tools/make-125-pack.sh`：从 HOneClick 目录按 tag 生成外置包（校验 7 个文件、提示 LKM vermagic、打印 SHA-256 与 `adb push` 命令）；已对 AAP-125、MLM-125 生成测试通过。
+  - 安全校验：外置目录名限制不含 `/` 或 `..`；必须 7 个文件非空；符号表仍是每内核独立版本，不能用通用 `ko_syms-125.txt`。
+- **放开按钮门槛（自动对齐当前内核）**：
+  - 点击“开始提权”时，如果所选机型/内核与当前内核不一致，但当前内核有内置适配或外置适配包，自动把目标对齐到当前内核、保存并继续，不再被子型号/旧目标选择阻断；仅当前内核无载荷时弹窗提示。
+  - 更新漏洞链摘要/关于文案为“g142/g890797 已验证 · 125 家族 16 内核”；数据库对话框显示外置包、全部机型/内核状态。
+- **实机验证（外置适配包路径，2026-12-18，Magic9 MLY-AN00 / MagicOS 11.0.0.130 / g890797）**：
+  - 将 AAP-125 的 7 个文件放入 `/sdcard/Android/data/com.aap.temproot.magic9/files/kernels/6.12.81-android16-6-g890797cbdad4-abogki586174351-4k/` 后，App 日志出现 `检测到外置内核适配包: 外置适配包 / g890797cbdad4`、`使用 外置适配包 / g890797cbdad4 适配载荷（Magic9）`；开机 528 秒点击“开始提权”成功。
+  - Root 后：`su -c id` 为 `uid=0(root) ... context=u:r:ksu:s0`；`/proc/modules` 有 `kernelsu ... Live`；`getenforce=Enforcing`；`ksud 3.3.2 (uapi: 7)`；`dumpsys media.camera` 为 `Number of camera devices: 23`。
+  - `temp_root.xml` 记录：`[12-18 00:12:35] 越狱成功（KernelSU）`、`[12-18 00:12:56] 越狱后处理：相机已修复；荣耀遥测已处理；运营商信息收集已处理；行为认证 / 反作弊已处理；`；`target_kernel_short=g890797`、`target_kernel_release=6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`、`chain=cve99491`、`manager=me.weishu.kernelsu`。
+  - 最终 APK 已覆盖安装并确认版本 `1.41-magic9.11`、界面显示“125 家族 16 内核”，已有 Root 与相机状态正常（camera devices=23、Enforcing）；其余 15 个内置内核未在本机逐一切换实机验证。
+- **版本/构建**：`1.41-magic9.11 (53)`；APK 28,781,414 字节，SHA-256 `5c4bb4b78bb94d6da5c2adc52a4a3c6f098db4a1c9d73173498b57d6a7ec7a05`；v3 签名通过；`aapt2` 确认 versionCode 53 / versionName 1.41-magic9.11。
 
 ## v1.41-magic9.10 (52) — 适配 MagicOS 11.0.0.130 / g890797（Magic9 / AAP-125）
 

@@ -7,18 +7,18 @@
 
 - **App 名称**：HenryRoot
 - **项目名称 / 仓库**：`HenryRoot-Magic9`（`fengnanrui/HenryRoot-Magic9`）
-- **当前版本**：`v1.41-magic9.10 (52)`
+- **当前版本**：`v1.41-magic9.11 (53)`
 - **应用包名**：`com.aap.temproot.magic9`（固定，可与官方 `com.aap.temproot` 共存并覆盖升级）
 - **默认 Root 管理器**：原版 **KernelSU 官方版 v3.3.2 (32767)**，内置官方 `ksud` + `android16-6.12` LKM
 - **Root 有效期**：仅本次开机有效，不刷写分区、不清数据
-- **当前适配**：旧内核 `g142`，以及升级后的 MagicOS `11.0.0.130` / 内核 `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`（Magic9 / AAP-125）
+- **当前适配**：旧内核 `g142`；MagicOS `11.0.0.130` / 内核 `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`（Magic9 / AAP-125，实机验证）；内置 **HOneClick 125 家族 16 个内核适配**（15 个 125 资产 + `WKL-125/117`，覆盖 5.15 ~ 6.18 多机型/多版本，其中 AAP-125 实机验证、其余上游适配实验状态）；并支持用**外置内核适配包**适配未来新内核（无需重编 App）。
 
 > 仅用于本人设备或已获得明确授权的设备上的安全研究与学习。使用本工具可能触发内核崩溃或重启，请自行评估风险。
 
 ## 下载安装
 
 1. 安装官方 KernelSU 管理器：`manager/KernelSU_v3.3.2_32767-release.apk`（或到 [KernelSU Releases](https://github.com/tiann/KernelSU/releases) 下载最新版）。
-2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.10.apk`。
+2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.11.apk`。
 3. 打开 HenryRoot，选择运行通道（Shizuku / 无线调试 / USB 调试），等待开机满 5 分钟后点击“开始提权”。
 4. 提权成功后按“越狱后处理”勾选项自动执行清理与维护；建议保持 **相机 / 相册修复** 默认勾选。
 
@@ -30,10 +30,10 @@
 - 长说明默认收起为 2 行，可点击“展开 ▾ / 收起 ▴”；漏洞链、运行通道、Root 管理器、更多选项默认收起并显示关键摘要，可手动展开。
 - “开始提权”为大号圆角绿色渐变按钮。
 - 漏洞链：
-  - **CVE-2026-99491**（主链，g142 与 g890797 / Magic9 AAP-125 均已实机验证）
+  - **CVE-2026-99491**（主链，g142 与 g890797 / Magic9 AAP-125 均已实机验证；内置 HOneClick 125 家族 16 个内核适配，支持外置适配包扩展未来内核）
   - **CVE-2026-98260**（实验备用，g142 / g3a7ac / gfde）
   - **CVE-2026-53361**（实验备用，仅 g142）
-- Root 管理器：默认原版 KernelSU 官方版；保留 KernelSU Next 可选。`g890797 / AAP-125` 载荷当前仅支持原版 KernelSU 官方管理器。
+- Root 管理器：默认原版 KernelSU 官方版；保留 KernelSU Next 可选。`g890797 / AAP-125` 与 HOneClick 125 家族/外置适配包当前仅支持原版 KernelSU 官方管理器。
 - 越狱后处理：
   - **相机 / 相册修复（默认勾选，可取消）**：补齐 `hal_camera_default` 的 SELinux socket 权限，重启相机 provider / cameraserver 并等待 camera devices 就绪；不关闭全局 SELinux、不删模块、不清相机数据。**实测原版 KernelSU 不修复也会出现相机 devices 23→0，因此建议保持勾选。**
   - 默认卸载荣耀遥测（HiView 三件 + CHR）、运营商信息收集三件、行为认证 / 反作弊（HnBehaviorAuth）。
@@ -65,6 +65,37 @@ App 会自动识别当前内核并把目标切到 `g890797`、把主链切到 `C
 
 > 说明：电脑端 USB 脚本（`tools/pc-usb-root` / `app/assets/pc-usb-root`）目前仍内置 `g142` 载荷；`g890797` 请在 App 内使用 Shizuku 或无线调试通道提权。
 
+## 多内核扩展与未来内核适配（v1.41-magic9.11）
+
+OTA 后内核 `uname -r` 会变化；本版把 125 家族（CVE-2026-99491 适配载荷）做成“多内核内置 + 外置扩展”的结构，并放开开始提权时的机型/内核不匹配拦截，尽量覆盖更多版本：
+
+1. **内置 HOneClick 125 家族 16 个内核适配**（`Assets.EMBEDDED_125`，APK 约 28.8 MB）：
+   - 15 个独立 `exp/syms/lkm` 资产：`AAP-125`、`MLM-125`、`AAK-125`、`BRM-125`、`BRS-125`、`BVL-125`、`CGA-125`、`CGL-125`、`DNP-125`、`ELI-125`、`FCP-125`、`PGS-125`、`ROD2-125`、`ROL-125`、`VKJ-125`。
+   - 另含 `WKL-125/117`（`6.18.21-android17-5-gfee2325de189-abogki572422516-4k`，按 HOneClick 说明复用其 117 `exp/syms/lkm` 资产）。
+   - 覆盖内核版本从 `5.15.194`、`6.1.157`、`6.6.118/6.6.139`、`6.12.81` 到 `6.18.21`（Android 13 ~ Android 17），并同步扩展型号/内核库至 50 条映射（含 Magic9 超能版、Magic9 Pro Max、Magic V3/V5/V6、Magic6/7/8、荣耀 WIN 系列、MagicPad 等；详见 `PROVENANCE.md` 的 16 内核表）。
+   - `g142` 与 `g890797 / AAP-125` 仍为实机验证；其余 15 个内置适配为 HOneClick 2.1-beta2 上游适配/上游实验状态（未在本机逐内核实机验证）。上游注意：`PGS/PGT/PGT20` 的 cred trace 可能不可用，`ROL` 为实验性 cred_link，`WKL-125` 复用 117 路径。
+   - 每个内置内核均按 `uname -r` 自动识别并走 KernelSU 官方 99491 分支，无需手动选机型；也可在“切换漏洞链 / 支持机型”中选择。
+2. **外置内核适配包（面向未来内核，无需重编 APK）**：
+   - 目录：`/sdcard/Android/data/com.aap.temproot.magic9/files/kernels/<uname-r>/`（App 启动时自动扫描；目录名必须与 `uname -r` 完全一致）。
+   - 必放 7 个非空文件：`exp125`、`ko_patch`、`ko_syms-125.txt`、`ksu-template-125.ko`、`ksu_grant`、`ksu_grant.sh`、`root_stage.sh`；可选 `ksud`（不放则用 App 内置原版 KernelSU v3.3.2 `ksud`）。外置包存在时**优先于内置资产**。
+   - 识别后日志显示 `检测到外置内核适配包: 外置适配包 / g<hash>`，`CVE-2026-99491` 自动接受该内核并按 125 分支执行；仍仅支持原版 KernelSU 官方管理器，且需当前内核有可用的 HOneClick `exp/syms/lkm` 适配。
+   - **实机验证（2026-12-18）**：在 Magic9 / g890797 上把 AAP-125 文件放入外置目录后，App 正确识别并优先使用外置包，成功完成 99491 提权（`su` 为 `uid=0 ... u:r:ksu:s0`、`Enforcing`、`ksud 3.3.2`、camera devices=23，`root_history` 完整）。
+   - 可用 `tools/make-125-pack.sh` 从 HOneClick 仓库生成并打印推送命令：
+
+```bash
+bash tools/make-125-pack.sh ../HOneClick AAP-125 \
+  6.12.81-android16-6-g890797cbdad4-abogki586174351-4k
+adb push out-125-pack/kernels/<uname-r> \
+  /sdcard/Android/data/com.aap.temproot.magic9/files/kernels/
+```
+
+   - 符号表必须使用 `src/kernelsu/assets/syms/<TAG>.txt`（例如 `AAP-125.txt` / `MLM-125.txt`），不能使用 HOneClick 通用 `assets/ko_syms-125.txt`，否则可能出现 `MISSING>0` 与 `finit_module ... Exec format error`。
+   - 移除对应外置目录即可回退内置载荷；同一开机周期仍只能成功执行一次 99491，失败后需完整重启。
+3. **放开按钮门槛（自动对齐当前内核）**：
+   - 点击“开始提权”时，如果选的机型/内核与当前运行内核不一致，但只要**当前内核**有内置适配或外置适配包，会自动对齐到当前内核、保存目标并继续提权，不再弹窗阻断；只有当前内核确实没有载荷时才阻断。
+   - 未在机型数据库/未内置的新 OTA 内核，仍可通过上面的外置适配包目录直接接入，无需等待 App 更新。
+4. **后续如何继续加内置内核**：在 `Assets.EMBEDDED_125` 增加一行（内核 release → 资产目录 / tag），把资产放入 `app/assets/`，并同步 `MainActivity` 的 `KERNELS` / `MODEL_VERSIONS` 即可；或者直接使用外置包（无需改代码）。
+
 ## 界面预览
 
 | 主页 | 越狱后处理 | 记录 | 关于 |
@@ -77,11 +108,11 @@ App 会自动识别当前内核并把目标切到 `g890797`、把主链切到 `C
 |---|---|---|
 | 仓库 / 项目名 | `HenryRoot-Magic9` | `fengnanrui/HenryRoot-Magic9` |
 | App 名称 | `HenryRoot` | — |
-| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.10` |
-| versionCode | `50 + 序号` | `52` |
-| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.10.apk` |
-| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.10.zip` |
-| Git 标签 | `v<版本>` | `v1.41-magic9.10` |
+| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.11` |
+| versionCode | `50 + 序号` | `53` |
+| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.11.apk` |
+| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.11.zip` |
+| Git 标签 | `v<版本>` | `v1.41-magic9.11` |
 
 当前版本及以后默认且推荐 **KernelSU 官方版**，发布文件名与仓库文档中不再使用旧管理器名称。
 
@@ -89,6 +120,7 @@ App 会自动识别当前内核并把目标切到 `g890797`、把主链切到 `C
 
 - [CHANGELOG.md](CHANGELOG.md) — 功能变更、逆向核对与验证记录
 - [CAMERA-NOTE.md](CAMERA-NOTE.md) — 相机异常根因、原版 KernelSU 对照实验与修复
+- [tools/make-125-pack.sh](tools/make-125-pack.sh) — 从 HOneClick 资产生成外置 125 内核适配包
 - [PROVENANCE.md](PROVENANCE.md) — 构建来源、签名、SHA 与实机验证记录
 - [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) — 第三方项目与许可证说明
 - [SHA256SUMS](SHA256SUMS) — 发布文件校验值
@@ -113,6 +145,9 @@ bash build.sh
   - `app/assets/cve125/exp125` — SHA-256 `d285482a5a971bc8810a85b21faed2ae8cf9451ece22932c58210740aae59087`
   - `app/assets/cve125/ko_syms-125.txt` — SHA-256 `5d60e3d8e2c2f5262d1e19599070c0b20e82970196ce5ca70d46cee37dff229c`
   - `app/assets/cve125/ksu-template-125.ko` — SHA-256 `fc3827ea54cc4393451a9509ef79b37fddff4649c4a5ae849277c14691679dc6`
+  - `app/assets/cve125-mlm/exp125` — SHA-256 `2604166f166e3db6f4aa3eab1295475aa42cb9a0911d186e984bbbcd24a44ad1`
+  - `app/assets/cve125-mlm/ko_syms-125.txt` — SHA-256 `33f722378dcdefcb6b94f39cdc096a2e45442cf9cb6bd844a49c58ef67f54639`
+  - `app/assets/cve125-mlm/ksu-template-125.ko` — SHA-256 `20cb0c18b24fd7788235e6cfdaa0d77c432f21071a453d52cc0f8a873bf30fff`
 
 ## GitHub Actions
 

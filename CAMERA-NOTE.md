@@ -49,6 +49,7 @@ Root 成功后按 `auto_fix_camera` 勾选（默认 `true`，可取消并持久�
 - v1.41-magic9.8：原版 KernelSU v3.3.2 不修复 → 复现 denial 与 devices 0；修复后 → devices 23、相机 UI 正常（见 `CHANGELOG.md` 与 `PROVENANCE.md`）。
 - v1.41-magic9.9：相机逻辑未变，仅名称/仓库/认证与文档标准化。
 - v1.41-magic9.10：系统升级到 MagicOS 11.0.0.130 / 内核 g890797（Magic9 AAP-125）后，保持默认勾选“相机 / 相册修复”，提权成功后自动执行；实测 `dumpsys media.camera` 为 `Number of camera devices: 23`、SELinux=`Enforcing`，`root_history` 记录“相机已修复”。本次未重复做“取消勾选 → devices 0”的对照实验。
+- v1.41-magic9.11：相机修复逻辑未变，内置 HOneClick 125 家族 16 个内核适配并支持外置内核适配包；2026-12-18 在 Magic9 / g890797 上使用外置适配包完成实机提权，默认相机修复后 `dumpsys media.camera` 为 `Number of camera devices: 23`、SELinux=`Enforcing`，`root_history` 记录“相机已修复”。详见 `CHANGELOG.md` / `PROVENANCE.md`。
 
 ## 注意
 
