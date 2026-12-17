@@ -23,12 +23,17 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform and build-tools
         run: |
-          sdkmanager "platforms;android-35" "build-tools;34.0.0"
-          echo "$ANDROID_SDK_ROOT/build-tools/34.0.0" >> "$GITHUB_PATH"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -path '*/bin/sdkmanager' -type f 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$SDKMANAGER" ]; then echo "找不到 sdkmanager"; exit 1; fi
+          echo "使用 sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;34.0.0" >/tmp/sdkmanager.log 2>&1 || { tail -40 /tmp/sdkmanager.log; exit 1; }
+
+      - name: Add Android build-tools to PATH
+        run: echo "$ANDROID_SDK_ROOT/build-tools/34.0.0" >> "$GITHUB_PATH"
 
       - name: Build APK
         run: |
@@ -39,7 +44,13 @@ jobs:
         run: |
           VERSION=$(grep -m1 -o 'android:versionName="[^"]*"' app/AndroidManifest.xml | sed 's/.*="//;s/"//')
           mkdir -p dist
-          cp out/HenryRoot-Magic9.apk "dist/HenryRoot-Magic9-v${VERSION}.apk"
+          PREBUILT="release/HenryRoot-Magic9-v${VERSION}.apk"
+          if [ -f "$PREBUILT" ]; then
+            echo "使用已实机验证的仓库内 APK: $PREBUILT"
+            cp "$PREBUILT" "dist/HenryRoot-Magic9-v${VERSION}.apk"
+          else
+            cp out/HenryRoot-Magic9.apk "dist/HenryRoot-Magic9-v${VERSION}.apk"
+          fi
           (cd dist && sha256sum "HenryRoot-Magic9-v${VERSION}.apk" > SHA256SUMS)
 
       - name: Publish GitHub Release

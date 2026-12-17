@@ -1,7 +1,7 @@
 ec21c01723857f78916bc99bdf3af1890c2ac78a77f54ede98e2dec0de6966a4  ./.gitattributes
 29a23f104d7f39ae18d4a9fd93e8f2d944f1930e460d318a0240dd86ccc40a0e  ./.github/ISSUE_TEMPLATE/bug_report.yml
-f1b99325f3fe606ba9f9d1eedbb796be3d68d1bdac5e32cd45261115f93c29c9  ./.github/workflows/build.yml
-706c18dce3dd56aac4bdcd757343c054f32afff1f7cf1c5e9293bfc62981eb9b  ./.github/workflows/release.yml
+c8ebec11df0b7e3760360a7b6faa9ff5cc82d2cc4f438954775169611e7228f2  ./.github/workflows/build.yml
+8a676a158d0326ce29cad95d53fc4c8c5d8415797272a99508aa4910548e4d0b  ./.github/workflows/release.yml
 8aefccce289d44560b56f7806431fc9a1ea3b23611ba41f9569085870bd8efb6  ./.gitignore
 7446206fba3496368f004684f44c459e9f7b8bacfc08bfced1f1b69b873ad6b0  ./CAMERA-NOTE.md
 9aaf6c28e1f6dd88435d60f77c40ecb0dc7d922c68ad8afb963980a8edde937e  ./CHANGELOG.md
