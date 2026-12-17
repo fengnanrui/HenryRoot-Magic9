@@ -1,6 +1,17 @@
 # 更新日志（CHANGELOG）
 
-当前版本：**v1.41-magic9.12 (54)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+当前版本：**v1.41-magic9.13 (55)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+
+## v1.41-magic9.13 (55) — 修复 125 家族 LKM 版本过旧导致 KernelSU 提示“需要更新内核”
+
+- **问题**：提权后 KernelSU 管理器显示 `版本：32680-5`（内核 UAPI 5）而管理器为 `v3.3.2 (32767-7)`（UAPI 7），首页出现“需要更新内核”。根因是 g142 的 LKM 已升级到官方 v3.3.2，但 125 家族 16 个内置适配仍用 HOneClick 2.1-beta2 的 v3.3.1 LKM。
+- **修复**：16 个内置适配（AAP/MLM/AAK/BRM/BRS/BVL/CGA/CGL/DNP/ELI/FCP/PGS/ROD2/ROL/VKJ/WKL-117）的 `ksu-template-125.ko` 全部换成 KernelSU 官方 v3.3.2 按 KMI LKM 并改写目标 vermagic；`ko_syms-125.txt` 升级为完整符号表（242/243/246 行，原 225/226/229 行缺 19 个新符号，直接加载会失败）。实机 g890797 验证旧符号表失败、完整 242 符号表成功加载，管理器显示 `工作中 [越狱模式] 版本：32767-7`，不再提示更新内核。
+- **覆盖与校验**：13 个缺失内核的 boot 从荣耀 OTA 远程提取并由 `vmlinux-to-elf` 恢复符号表；全部 16 个 tag 与原 HOneClick 符号表逐项核对 0 差异（PGS 保留既定 ubsan fallback）。`tools/make-125-pack.sh` 同步支持复用新资产；旧外置包需重新生成或删除。
+- **构建**：`1.41-magic9.13 (55)`；APK 29,170,534 字节，SHA-256 `d62ae2eaf4cefa2d4b99a92afb7d1f313c054bcf9bec4cb2a44c35914949b26f`；v3 签名通过。
+- **实机验证（2026-12-18，Magic9 / g890797 / 外置包已同步更新）**：
+  - 覆盖安装 `.13` 并重启，开机 381 秒通过 Shizuku 提权成功：`kernelsu ... Live`、`su -c id` 为 `uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0`；后处理完成后 `getenforce=Enforcing`、`Number of camera devices: 23`，`root_history` 追加 `[12-18 02:44:55] 越狱成功（KernelSU）` 与 `[12-18 02:45:14] 越狱后处理：相机已修复；荣耀遥测已处理；运营商信息收集已处理；行为认证 / 反作弊已处理；…`。
+  - 强制停止并重开 KernelSU 管理器：显示 `LKM / 工作中 [越狱模式] / 版本：32767-7`，管理器版本 `v3.3.2 (32767-7)`，**不再出现“需要更新内核”**；`/data/adb/ksud -V` 为 `ksud 3.3.2 (uapi: 7)`。
+  - 对比：旧 225 符号表加载 v3.3.2 LKM 时 `finit_module` 失败（19 个新符号未解析）；完整 242 符号表成功。
 
 ## v1.41-magic9.12 (54) — 放开 5 分钟与同开机失败重试限制（仅提示不拦截）
 

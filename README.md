@@ -7,7 +7,7 @@
 
 - **App 名称**：HenryRoot
 - **项目名称 / 仓库**：`HenryRoot-Magic9`（`fengnanrui/HenryRoot-Magic9`）
-- **当前版本**：`v1.41-magic9.12 (54)`
+- **当前版本**：`v1.41-magic9.13 (55)`
 - **应用包名**：`com.aap.temproot.magic9`（固定，可与官方 `com.aap.temproot` 共存并覆盖升级）
 - **默认 Root 管理器**：原版 **KernelSU 官方版 v3.3.2 (32767)**，内置官方 `ksud` + `android16-6.12` LKM
 - **Root 有效期**：仅本次开机有效，不刷写分区、不清数据
@@ -18,7 +18,7 @@
 ## 下载安装
 
 1. 安装官方 KernelSU 管理器：`manager/KernelSU_v3.3.2_32767-release.apk`（或到 [KernelSU Releases](https://github.com/tiann/KernelSU/releases) 下载最新版）。
-2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.12.apk`。
+2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.13.apk`。
 3. 打开 HenryRoot，选择运行通道（Shizuku / 无线调试 / USB 调试），点击“开始提权”；开机不足 5 分钟只会提示，不等待、不拦截。
 4. 提权成功后按“越狱后处理”勾选项自动执行清理与维护；建议保持 **相机 / 相册修复** 默认勾选。
 
@@ -64,6 +64,13 @@ App 会自动识别当前内核并把目标切到 `g890797`、把主链切到 `C
 - 失败排查记录：第一次直接使用通用 `assets/ko_syms-125.txt` 时输出 `PATCHED=215 MISSING=10` 且 LKM 加载 `Exec format error`；改用 `syms/AAP-125.txt` 后输出 `PATCHED=225 MISSING=0`、`finit_module rc=0`、`module_live=1`。旧版同一开机周期失败后需重启；v1.41-magic9.12 起失败可直接重试（仅提示，不拦截）。
 
 > 说明：电脑端 USB 脚本（`tools/pc-usb-root` / `app/assets/pc-usb-root`）目前仍内置 `g142` 载荷；`g890797` 请在 App 内使用 Shizuku 或无线调试通道提权。
+
+## 修复 KernelSU「需要更新内核」提示（v1.41-magic9.13）
+
+- **原因**：g142 用官方 v3.3.2 LKM（UAPI 7），而 125 家族内置 LKM 来自 HOneClick v3.3.1（32680-5，UAPI 5）；KernelSU v3.3.2 管理器（32767-7）据此误提示“需要更新内核”。
+- **修复**：16 个内置 125/WKL 适配全部换成官方 KernelSU v3.3.2 按 KMI 的 LKM，并补齐完整 `ko_syms`（242/243/246 个符号；只换 LKM 不补符号会加载失败）。
+- **外置包**：请用新版 `tools/make-125-pack.sh` 重新生成，或删除 `/sdcard/Android/data/com.aap.temproot.magic9/files/kernels/<uname-r>/` 改用内置载荷；旧的 v3.3.1 外置包仍会触发管理器提示。
+- 实机 Magic9 / g890797 验证：管理器显示 `版本：32767-7`、无提示；`su -c id` 为 `uid=0`、`Enforcing`、camera devices=23。
 
 ## 放开 5 分钟与重试限制（v1.41-magic9.12）
 
@@ -115,11 +122,11 @@ adb push out-125-pack/kernels/<uname-r> \
 |---|---|---|
 | 仓库 / 项目名 | `HenryRoot-Magic9` | `fengnanrui/HenryRoot-Magic9` |
 | App 名称 | `HenryRoot` | — |
-| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.12` |
+| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.13` |
 | versionCode | `50 + 序号` | `53` |
-| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.12.apk` |
-| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.12.zip` |
-| Git 标签 | `v<版本>` | `v1.41-magic9.12` |
+| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.13.apk` |
+| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.13.zip` |
+| Git 标签 | `v<版本>` | `v1.41-magic9.13` |
 
 当前版本及以后默认且推荐 **KernelSU 官方版**，发布文件名与仓库文档中不再使用旧管理器名称。
 

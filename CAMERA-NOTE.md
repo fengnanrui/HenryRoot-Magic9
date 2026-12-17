@@ -54,3 +54,4 @@ Root 成功后按 `auto_fix_camera` 勾选（默认 `true`，可取消并持久�
 ## 注意
 
 - 若补齐策略并等待后 devices 仍为 0，先保存“记录”页日志并完整重启；不要在未确认时清相机数据或反复运行漏洞链。
+- v1.41-magic9.13：相机修复逻辑未变；升级 125 家族 LKM 到官方 KernelSU v3.3.2（UAPI 7）后，Magic9 / g890797 实机验证 `dumpsys media.camera` 为 `Number of camera devices: 23`、`SELinux=Enforcing`。
