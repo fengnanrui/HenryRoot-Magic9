@@ -4,12 +4,12 @@ c8ebec11df0b7e3760360a7b6faa9ff5cc82d2cc4f438954775169611e7228f2  ./.github/work
 8a676a158d0326ce29cad95d53fc4c8c5d8415797272a99508aa4910548e4d0b  ./.github/workflows/release.yml
 8aefccce289d44560b56f7806431fc9a1ea3b23611ba41f9569085870bd8efb6  ./.gitignore
 3bb96d016f840af8fc2e3754f94c0a794e0bfaa0e61341e13c50ec13a4ce33d4  ./CAMERA-NOTE.md
-b2f45b8d9a4588427398036f7e25061f0acd97de7a27cb3dbed133de9a896538  ./CHANGELOG.md
+725d074afbfcb3795eefe731bacbbb7a9b71f6aa6965e32bebf36a0c2048f5e9  ./CHANGELOG.md
 b65b46d48aabb69bf0fb128e78edb44bcd77c575595c7b82db729036d1f4b791  ./LICENSE
-96e01445781f8e00e42d4ab347a43fb3687b2a161e69a65bb4ba58622ef0e6ab  ./PROVENANCE.md
-d412bca8ea558e8bb5adad4fe1296dfe6d45587a0a903adadf0210983566ba0e  ./README.md
+bd0ccd3b310b9e4d67ce13a4df5079b0018f0eff085339349d209eb48ece27c9  ./PROVENANCE.md
+48351e46e8edd3eed81d2c0d6b25797876ac62758cc5451506bb186d4baac465  ./README.md
 351bfbf2111f56a6c9d645320c15e50fe4c415f2efec0c2c1416b2ccc7b0ee93  ./THIRD-PARTY-NOTICES.md
-866518e0e31023c65e5e67e291776c2786b6a29dad4ca9d0da0337e4404200a5  ./app/AndroidManifest.xml
+676689f9cabd6bf832b82d3e4dd5b6a8d4f2c49501b89e293eb18ac3566bbde6  ./app/AndroidManifest.xml
 f9eb18d087be50c77d2294a7b2954a67cc9a7ae1f02c83ad62a8344c5d2e03f0  ./app/assets/adb/adbcert.der
 f67fca2c8e00f200bf4f8b3eda2a5d2bfcba8229101696f7c7c67d484ca6fa5a  ./app/assets/adb/adbkey.pk8
 1c3a497d8a6121d0c50d3ba88556f39b57dab2f54d0feedc417da20d305ad233  ./app/assets/clean.sh
@@ -177,7 +177,7 @@ ff6c3b85f55bc00edb3c7288d4e8ed4cb34940a3c73d0d319332ee8f5b24f46c  ./app/assets/c
 2e72fa12e9d2d04ba53da42f77355021fb9dfada0726fd73ee3146d7d71d6194  ./app/assets/cve98260/libmagicroot.so
 75d1464a9e75c57c29c195bad5f3e31d85516287759d52377db7a46c1fccb1a6  ./app/assets/cve98260/magicroot
 607fdb32a0e3dbf1fc1289f799039e8d2a54b79a4f6d2d68733c6bac57a0b7c5  ./app/assets/cve98260/root_stage.sh
-a77bb29d457bba37bfa93d462c1f7f3ae11ca080130911c266cc3b187b48370d  ./app/assets/cve98260/run.sh
+78018cc9d212652b6c581fde885a0c050474e8915685ac91641ce9a1e406ace7  ./app/assets/cve98260/run.sh
 b3ae4421fa4e913d9b74dbd3b444e25a3b71d4227c6558c89e775526bf2368da  ./app/assets/exp
 399b2b090965c5a83ad73a6970daa915166e00dfb560fb3de4f4d4e1e937c75d  ./app/assets/extract_manager.sh
 88dfa46395894a77bce9faeb617546a602f6b415c919c6253ffe7c8e5946ff85  ./app/assets/kernelsu.ko
@@ -191,8 +191,8 @@ bf5566cc011b82ec24fba03ba0f8d78b4918aea935fef0514884b047cec6e9b7  ./app/assets/p
 08f891d2a58e530458d9ee0554734a351449a9b9b5929fe30287fc728b133bc4  ./app/assets/pc-usb-root/payload/ksud
 b184f8ee02fd77b2d367258533f5631b34ea841355a06bba78fa8b738c660eeb  ./app/assets/pc-usb-root/payload/profile.json
 881ecf2df485de2d30b75264b50b31bc96c27e932e0a941a725267270d09aa5f  ./app/assets/pc-usb-root/usb_root.bat
-7936e3e88a1972fc22b4b4b593a55989f203b4e6909acf49d01724553b31370c  ./app/assets/pc-usb-root/usb_root.ps1
-b23c17de9d884c8a317ad259067c90397bca2b9c026f79211097420d1fcfd455  ./app/assets/pc-usb-root/usb_root.sh
+91cbf74cb8c72854e2d1f0dc5bf248d4129753c3cca4b0d2ac05fe2b53d95afc  ./app/assets/pc-usb-root/usb_root.ps1
+cb3338f9bf7b97a417b78c7c9ebffc9a670837ab9b9ad7ecb0887f9ef2ee83bf  ./app/assets/pc-usb-root/usb_root.sh
 b184f8ee02fd77b2d367258533f5631b34ea841355a06bba78fa8b738c660eeb  ./app/assets/profile.json
 32500acd152f191212f50bdc476cbbee4c8f64739c128c742024963d1336c03d  ./app/res/drawable/bg_landscape.jpg
 ea1afc9f31e6c4782613334e19c60b90b4763cea9edf00d6f0ba82f7f059d355  ./app/res/drawable/ic_launcher_foreground.xml
@@ -203,7 +203,7 @@ cf19881a6e890c1d14bab7f5a3db74dc001c26bffea1c07594eaaa94f695bf1b  ./app/res/draw
 c70cbc98f7114b26e6d28d3e42e278d378c384bdb016e58ff68eab1d7a5e5c83  ./app/res/values/strings.xml
 2dc057148b2bb91ee9206b3b24ba6f2e3d2aea510ac0e28b45123734dd4febba  ./app/src/com/aap/temproot/Assets.java
 79ef8b616619bcd5896814decf4f400cfc16a1ca1549a8559f6c559a68e04563  ./app/src/com/aap/temproot/LocalAdb.java
-a2d7b4e8d4c0f769319d7c4487976a5009db202c8698fbe2b28ed932c14e27dc  ./app/src/com/aap/temproot/MainActivity.java
+4468a7b1a1470182ee836b540a190b03e50a2b87faeff8ebdc0f233393f4249c  ./app/src/com/aap/temproot/MainActivity.java
 116597d9304739e9f446b2811c65b4aac8aa3e16cab7c302af8dffe96bf64450  ./app/src/com/aap/temproot/PairNotifier.java
 4e1f0a2ce6e895165403abfc7dbbd3fb3b02f462b31359d914d733586bd5b65d  ./app/src/com/aap/temproot/PairReplyReceiver.java
 b3e9ee3b6f49c8623e22b199bb192202ad6ccceb3bc13ad845515bbaf9453e22  ./app/src/com/aap/temproot/PcToolkit.java
@@ -232,7 +232,7 @@ fe8db8f1cc0a9c584464baab86ebdcec4d4c75369c10c525f867b99c6557ec10  ./licenses/HOn
 81c46520935f4b9ea295cfd45b05835abb177775131a8272a1c40f0d5d91480f  ./licenses/TIMERROOT-LICENSE
 6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790  ./manager/KernelSU_v3.3.2_32767-release.apk
 d62ae06e5eef14be010c0f26300e8846fbf9378a0956261e4122952642aa6841  ./pack.py
-5c4bb4b78bb94d6da5c2adc52a4a3c6f098db4a1c9d73173498b57d6a7ec7a05  ./release/HenryRoot-Magic9-v1.41-magic9.11.apk
+53b0fe5f9652046ce905177066efa2b1f7da851488c460154177795f0a0edcdd  ./release/HenryRoot-Magic9-v1.41-magic9.12.apk
 109a0110b413d0828b17b55e1ea122fe4002f931d74b222d593b5241a975920e  ./signing/README.txt
 38b21b5d8cab69b190a24cbd71b7b9500b8ddb69e1e186be94809046f9dc84d5  ./signing/app.keystore
 75d62f3e7df25ec52bc4e62806b09df832cc6a7810a847514ccefb5a04cc42b1  ./stub/rikka/shizuku/Shizuku.java
@@ -245,8 +245,8 @@ bf5566cc011b82ec24fba03ba0f8d78b4918aea935fef0514884b047cec6e9b7  ./tools/pc-usb
 08f891d2a58e530458d9ee0554734a351449a9b9b5929fe30287fc728b133bc4  ./tools/pc-usb-root/payload/ksud
 b184f8ee02fd77b2d367258533f5631b34ea841355a06bba78fa8b738c660eeb  ./tools/pc-usb-root/payload/profile.json
 bf3a5b0da898cc80f8ee50c919cd3e64d75ec1f291ea9c7c917474c5c4384a24  ./tools/pc-usb-root/usb_root.bat
-58274b3da5870c20f42cf4b25d378a8724bb5e171c1e754c6b08cdc4aacb1fdb  ./tools/pc-usb-root/usb_root.ps1
-e1247769e67460e508c0626e50918b2b3d13a1387c63c7e987e5689ae39feb13  ./tools/pc-usb-root/usb_root.sh
+4d474103204fce1eba96db379dcd7b7778c1b912c1a24baf51fd44c4843bb90c  ./tools/pc-usb-root/usb_root.ps1
+d5ae3bb29060deff75ecd3203ff939b015e1391ea7d37d23d8afca679f0a231d  ./tools/pc-usb-root/usb_root.sh
 322133cd08b0c83ef14b8254d5a5898832a6c341ef5d9c620da3c0c559343dda  ./tools/usb_start_shizuku.bat
 0995af76a2bbef22720804ead24c0589034956d807d8a011a7f402e24ea1d16f  ./tools/usb_start_shizuku.ps1
 4b39e150317c9aef85e2bb55d4f531f28a0d8eff10d5b27ff680e099c85fdfae  ./tools/usb_start_shizuku.sh

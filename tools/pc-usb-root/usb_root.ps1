@@ -96,17 +96,17 @@ if ($mods) {
         Write-Host "当前已经是临时 root（本次开机有效），不需要重复执行。" -ForegroundColor Green
         exit 0
     }
-    Fail "KernelSU 模块已加载但 su 不可用，请重启手机后再试。"
+    Write-Host "[!] KernelSU 模块已加载但 su 不可用（仅提示，继续尝试；如失败可重启后再试）。"
 }
 
 $bootId = Get-ShellLine "cat /proc/sys/kernel/random/boot_id 2>/dev/null"
 $parked = Get-ShellLine "cat $WORK/PARKED 2>/dev/null"
 if ($bootId -and ($bootId -eq $parked)) {
-    Fail "当前开机周期存在 PARKED 标记。必须完整重启手机并等待至少 5 分钟后再试。"
+    Write-Host "[!] 当前开机周期存在 PARKED 标记（上次可能失败）；仅提示，继续尝试。"
 }
 $ran = Get-ShellLine "cat $WORK/exp.bootid 2>/dev/null"
 if ($bootId -and ($bootId -eq $ran)) {
-    Fail "本次开机已经运行过一次 99491。请重启手机并等待至少 5 分钟后再试。"
+    Write-Host "[!] 本次开机已经运行过一次 99491（仅提示，继续尝试；多次失败建议重启后再试）。"
 }
 
 $pkgPath = Get-ShellLine "pm path $PKG 2>/dev/null"
@@ -120,14 +120,7 @@ $up = 0
 if ([int]::TryParse($upText, [ref]$up)) {
     Write-Host "已开机: $up 秒"
     if ($up -lt 300) {
-        $remain = 300 - $up
-        Write-Host "开机不足 5 分钟，等待 $remain 秒后自动继续（Ctrl+C 可取消）..."
-        while ($remain -gt 0) {
-            Write-Host "`r等待中... $remain 秒" -NoNewline
-            Start-Sleep -Seconds 1
-            $remain--
-        }
-        Write-Host ""
+        Write-Host "[!] 开机不足 5 分钟（仅提示，不等待，直接继续；如失败可稍后重试）。"
     }
 } else {
     Write-Host "[!] 未读取到开机时间，继续执行。"

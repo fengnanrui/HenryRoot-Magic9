@@ -464,7 +464,7 @@ public class MainActivity extends Activity {
         if (EXTERNAL_125_PACKS.contains(kernel)) {
             append("[*] 检测到外置内核适配包: " + kernelAdapterLabel(kernel) + "\n");
         }
-        append("提示：Shizuku 或无线调试通道任选其一；重启后请至少等待 5 分钟再提权。\n");
+        append("提示：Shizuku 或无线调试通道任选其一；建议重启后等待 5 分钟再提权，但不等也可直接尝试（仅提示，不拦截）。\n");
         restoreRootSuccessHero();
         probeRootState();
     }
@@ -4640,7 +4640,7 @@ public class MainActivity extends Activity {
                 + "命令会自动从手机拉取本 APP 生成的电脑端提权包，解压并运行 usb_root；"
                 + "它会自动检查设备、部署 payload 并完成 99491 提权。\n\n"
                 + "要求：电脑已安装 adb；手机已安装所选管理器。\n"
-                + "同一开机周期只能执行一次；失败后请重启手机并等待 5 分钟。";
+                + "失败后可直接再次运行重试；如多次失败建议重启手机后再试（不强制等待 5 分钟）。";
         new AlertDialog.Builder(this)
                 .setTitle("USB 调试（电脑 ADB 直接提权）")
                 .setMessage(msg)
@@ -5401,12 +5401,12 @@ public class MainActivity extends Activity {
     private void showFailureDialog() {
         showDialog("提权失败",
                 "本次提权没有成功，常见原因：\n\n"
-                        + "1. 当前开机已经执行过一次（一次开机只能用一次）\n"
-                        + "2. 当前开机留下过 PARKED 标记\n"
+                        + "1. 当前开机已经执行过一次（仅提示，不再拦截）\n"
+                        + "2. 当前开机留下过 PARKED 标记（仅提示，不再拦截）\n"
                         + "3. 开机时间太短或内存喷溅未命中\n\n"
-                        + "请重启手机后等待至少 5 分钟再试一次，"
-                        + "并确保先启动 Shizuku。\n"
-                        + "如果是刚更新过内核模块后第一次运行，也可能需要重试。");
+                        + "现在可以直接再次点击「开始提权」重试，不需要重启；"
+                        + "但同一开机周期连续重试的成功率可能下降，若多次失败建议重启后再试"
+                        + "（重启后也不强制等待 5 分钟）。请确保先启动 Shizuku。");
     }
 
     private static String firstLine(String s) {
@@ -5659,7 +5659,7 @@ public class MainActivity extends Activity {
                             already = true;
                             return;
                         }
-                        append("[-] KernelSU 已加载但 su 不可用，请重启后再试\n");
+                        append("[-] KernelSU 已加载但 su 不可用（可重启后再试；仅提示）\n");
                         return;
                     }
 
@@ -5667,31 +5667,11 @@ public class MainActivity extends Activity {
                     String boot = firstLine(Shell.exec("cat /proc/sys/kernel/random/boot_id 2>/dev/null"));
                     String parked = firstLine(Shell.exec("cat " + WORK + "/PARKED 2>/dev/null"));
                     if (!boot.isEmpty() && boot.equals(parked)) {
-                        append("[-] 当前开机周期存在 PARKED 标记\n");
-                        setStatus("状态：上次失败，需要重启后再试", "#D88F8F");
-                        ui.post(new Runnable() {
-                            public void run() {
-                                showDialog("需要重启",
-                                        "当前开机周期内上一次提权失败并留下了 PARKED 标记，必须完整重启手机后再试。\n\n"
-                                        + "重启后请等待至少 5 分钟并重新启动 Shizuku。");
-                            }
-                        });
-                        handled = true;
-                        return;
+                        append("[!] 当前开机周期存在 PARKED 标记（上次可能失败）；仅提示，继续尝试\n");
                     }
                     String ran = firstLine(Shell.exec("cat " + WORK + "/exp.bootid 2>/dev/null"));
                     if (!boot.isEmpty() && boot.equals(ran)) {
-                        append("[-] 本次开机已经运行过一次临时 root 尝试\n");
-                        setStatus("状态：本次开机已尝试过，需要重启", "#D88F8F");
-                        ui.post(new Runnable() {
-                            public void run() {
-                                showDialog("需要重启",
-                                        "当前开机周期已运行过一次提权（无论成功与否都会留下标记）。\n\n"
-                                        + "请重启手机后等待至少 5 分钟再试。");
-                            }
-                        });
-                        handled = true;
-                        return;
+                        append("[!] 本次开机已经运行过一次提权（仅提示，继续尝试；多次失败建议重启后再试）\n");
                     }
 
                     // 3) Check boot uptime. If below 5 minutes, show a live
@@ -5705,18 +5685,10 @@ public class MainActivity extends Activity {
                         append("[*] 未读取到开机时间，直接继续\n");
                     }
                     if (up >= 0 && up < MIN_UPTIME_SEC) {
-                        long remain = MIN_UPTIME_SEC - up;
-                        append("[*] 开机时间不足 5 分钟，倒计时 "
-                                + formatDuration(remain) + " 后自动开始…\n");
-                        setStatus("状态：开机时间不足 5 分钟，等待倒计时", "#D8B36C");
-                        boolean cont = waitForUptime(up, remain);
-                        if (!cont) {
-                            append("[*] 已取消等待\n");
-                            setStatus("状态：已取消提权", "#D8B36C");
-                            handled = true;
-                            return;
-                        }
-                        append("[*] 开机时间已满 5 分钟，继续提权\n");
+                        append("[!] 开机时间不足 5 分钟（仅提示，不等待、不拦截，直接继续；"
+                                + "如失败可稍后重试或重启后再试）\n");
+                        setStatus("状态：已开机 " + formatDuration(up) + "（不足 5 分钟，直接开始提权）…",
+                                "#D8B36C");
                     } else if (up >= MIN_UPTIME_SEC) {
                         setStatus("状态：已开机 " + formatDuration(up) + "，立即开始提权…",
                                 "#D8B36C");

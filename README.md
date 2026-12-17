@@ -7,7 +7,7 @@
 
 - **App 名称**：HenryRoot
 - **项目名称 / 仓库**：`HenryRoot-Magic9`（`fengnanrui/HenryRoot-Magic9`）
-- **当前版本**：`v1.41-magic9.11 (53)`
+- **当前版本**：`v1.41-magic9.12 (54)`
 - **应用包名**：`com.aap.temproot.magic9`（固定，可与官方 `com.aap.temproot` 共存并覆盖升级）
 - **默认 Root 管理器**：原版 **KernelSU 官方版 v3.3.2 (32767)**，内置官方 `ksud` + `android16-6.12` LKM
 - **Root 有效期**：仅本次开机有效，不刷写分区、不清数据
@@ -18,8 +18,8 @@
 ## 下载安装
 
 1. 安装官方 KernelSU 管理器：`manager/KernelSU_v3.3.2_32767-release.apk`（或到 [KernelSU Releases](https://github.com/tiann/KernelSU/releases) 下载最新版）。
-2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.11.apk`。
-3. 打开 HenryRoot，选择运行通道（Shizuku / 无线调试 / USB 调试），等待开机满 5 分钟后点击“开始提权”。
+2. 安装 HenryRoot：`release/HenryRoot-Magic9-v1.41-magic9.12.apk`。
+3. 打开 HenryRoot，选择运行通道（Shizuku / 无线调试 / USB 调试），点击“开始提权”；开机不足 5 分钟只会提示，不等待、不拦截。
 4. 提权成功后按“越狱后处理”勾选项自动执行清理与维护；建议保持 **相机 / 相册修复** 默认勾选。
 
 > 更新检查与“关于 → GitHub 项目”已指向 `fengnanrui/HenryRoot-Magic9`。发布新版本时请同步更新 `app/AndroidManifest.xml` 的 `versionCode` / `versionName` 与 `MainActivity.java` 中的版本说明。
@@ -61,9 +61,16 @@ App 会自动识别当前内核并把目标切到 `g890797`、把主链切到 `C
 - `/proc/modules` 出现 `kernelsu`；`/data/adb/ksud -V` 为 `ksud 3.3.2 (uapi: 7)`；`su -c id` 为 `uid=0(root) ... context=u:r:ksu:s0`；`getenforce` 为 `Enforcing`。
 - 记录页/`root_history` 记录“越狱成功（KernelSU）”与“越狱后处理：相机已修复；荣耀遥测已处理；运营商信息收集已处理；行为认证 / 反作弊已处理”。
 - `dumpsys media.camera` 为 `Number of camera devices: 23`；相机修复仍默认勾选并保持 SELinux Enforcing。
-- 失败排查记录：第一次直接使用通用 `assets/ko_syms-125.txt` 时输出 `PATCHED=215 MISSING=10` 且 LKM 加载 `Exec format error`；改用 `syms/AAP-125.txt` 后输出 `PATCHED=225 MISSING=0`、`finit_module rc=0`、`module_live=1`。同一开机周期失败后必须重启再试。
+- 失败排查记录：第一次直接使用通用 `assets/ko_syms-125.txt` 时输出 `PATCHED=215 MISSING=10` 且 LKM 加载 `Exec format error`；改用 `syms/AAP-125.txt` 后输出 `PATCHED=225 MISSING=0`、`finit_module rc=0`、`module_live=1`。旧版同一开机周期失败后需重启；v1.41-magic9.12 起失败可直接重试（仅提示，不拦截）。
 
 > 说明：电脑端 USB 脚本（`tools/pc-usb-root` / `app/assets/pc-usb-root`）目前仍内置 `g142` 载荷；`g890797` 请在 App 内使用 Shizuku 或无线调试通道提权。
+
+## 放开 5 分钟与重试限制（v1.41-magic9.12）
+
+- **不再强制等待 5 分钟**：开机不足 5 分钟时只写入提示日志并立即开始提权，不再弹出倒计时等待窗；如担心稳定性，提示中会说明可稍后重试或重启后再试。
+- **失败/已尝试不再拦截**：`PARKED` 标记与 `exp.bootid` 仅作提示，不再弹出“需要重启”对话框阻断；同一开机周期可直接再次点击“开始提权”重试。
+- **失败提示改为可重试**：提权失败弹窗明确提示可直接重试，多次失败再建议重启；98260 备用链的 `PARKED` 与 PC USB 脚本（`tools/pc-usb-root` / `app/assets/pc-usb-root`）同步改为提示不拦截。
+- 说明：5 分钟和同开机重试仍可能影响上游漏洞链成功率（实测开机约 1 分钟强行提权会触发重启），因此保留提示但不拦人。
 
 ## 多内核扩展与未来内核适配（v1.41-magic9.11）
 
@@ -90,7 +97,7 @@ adb push out-125-pack/kernels/<uname-r> \
 ```
 
    - 符号表必须使用 `src/kernelsu/assets/syms/<TAG>.txt`（例如 `AAP-125.txt` / `MLM-125.txt`），不能使用 HOneClick 通用 `assets/ko_syms-125.txt`，否则可能出现 `MISSING>0` 与 `finit_module ... Exec format error`。
-   - 移除对应外置目录即可回退内置载荷；同一开机周期仍只能成功执行一次 99491，失败后需完整重启。
+   - 移除对应外置目录即可回退内置载荷；同一开机周期重复尝试可能降低成功率或触发重启，但 v1.41-magic9.12 起只提示、不拦截。
 3. **放开按钮门槛（自动对齐当前内核）**：
    - 点击“开始提权”时，如果选的机型/内核与当前运行内核不一致，但只要**当前内核**有内置适配或外置适配包，会自动对齐到当前内核、保存目标并继续提权，不再弹窗阻断；只有当前内核确实没有载荷时才阻断。
    - 未在机型数据库/未内置的新 OTA 内核，仍可通过上面的外置适配包目录直接接入，无需等待 App 更新。
@@ -108,11 +115,11 @@ adb push out-125-pack/kernels/<uname-r> \
 |---|---|---|
 | 仓库 / 项目名 | `HenryRoot-Magic9` | `fengnanrui/HenryRoot-Magic9` |
 | App 名称 | `HenryRoot` | — |
-| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.11` |
+| 版本名 | `1.41-magic9.<序号>` | `1.41-magic9.12` |
 | versionCode | `50 + 序号` | `53` |
-| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.11.apk` |
-| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.11.zip` |
-| Git 标签 | `v<版本>` | `v1.41-magic9.11` |
+| APK | `release/HenryRoot-Magic9-v<版本>.apk` | `HenryRoot-Magic9-v1.41-magic9.12.apk` |
+| 发布包 | `HenryRoot-Magic9-v<版本>.zip` | `HenryRoot-Magic9-v1.41-magic9.12.zip` |
+| Git 标签 | `v<版本>` | `v1.41-magic9.12` |
 
 当前版本及以后默认且推荐 **KernelSU 官方版**，发布文件名与仓库文档中不再使用旧管理器名称。
 

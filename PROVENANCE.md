@@ -6,11 +6,11 @@
 |---|---|
 | App 名称 | HenryRoot |
 | 项目 / 仓库 | HenryRoot-Magic9 · `fengnanrui/HenryRoot-Magic9` |
-| 版本名 | `1.41-magic9.11` |
-| versionCode | `53` |
+| 版本名 | `1.41-magic9.12` |
+| versionCode | `54` |
 | 应用包名 | `com.aap.temproot.magic9`（固定，与官方 `com.aap.temproot` 共存） |
-| APK 文件 | `release/HenryRoot-Magic9-v1.41-magic9.11.apk` |
-| APK SHA-256 | `5c4bb4b78bb94d6da5c2adc52a4a3c6f098db4a1c9d73173498b57d6a7ec7a05`（28781414 字节） |
+| APK 文件 | `release/HenryRoot-Magic9-v1.41-magic9.12.apk` |
+| APK SHA-256 | `53b0fe5f9652046ce905177066efa2b1f7da851488c460154177795f0a0edcdd`（28781414 字节） |
 | 签名方案 | APK Signature Scheme v3（`signing/app.keystore`，alias `honor`） |
 | 管理器 APK | `manager/KernelSU_v3.3.2_32767-release.apk`（SHA-256 `6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790`） |
 
@@ -58,6 +58,19 @@
   - 每个内置适配目录同时复制 `LICENSE` 与 `THIRD-PARTY-NOTICES.md`；HOneClick 的 `ko_patch.c` 为 GPL-2.0-only；`exp125` 属上游研究代码，HOneClick 对其再分发许可未单独明确（个人研究用途）；Honor 固件派生符号数据无开源许可声明。许可证与声明副本见 `licenses/HOneClick-LICENSE`、`licenses/HOneClick-THIRD-PARTY-NOTICES.md` 及各 `app/assets/cve125*/`、`app/assets/cve117-wkl/` 目录。
 - 漏洞链与公开研究：CVE-2026-99491（主链）、CVE-2026-98260（备用）、CVE-2026-53361（备用）；公开适配参考 HOneClick、woshigenm/CVE-2026-98260、Aoki-Shinshi/CVE-2026-53361（许可见各自资产目录）。
 - 运行通道：[Shizuku](https://github.com/RikkaApps/Shizuku) / Shizuku-Next、无线调试、USB ADB。
+
+## v1.41-magic9.12 (54) 放开 5 分钟与同开机失败重试限制
+
+- **代码改动**：
+  - `MainActivity.run()`：`up < MIN_UPTIME_SEC (300)` 不再调用 `waitForUptime()` / 弹倒计时，只追加 `[!] 开机时间不足 5 分钟（仅提示，不等待、不拦截，直接继续…）` 并继续 99491/备用链流程。
+  - `PARKED` 命中与 `exp.bootid` 命中从“弹需要重启对话框 + return”改为仅追加 `[!] ... 仅提示，继续尝试` 后继续；`KernelSU 已加载但 su 不可用` 改为提示日志。
+  - `showFailureDialog()` 改为提示可直接再次点击「开始提权」重试（多次失败再建议重启）；Shizuku 提示、USB 帮助文案同步更新。
+  - `app/assets/cve98260/run.sh`：同开机 `PARKED` 只提示、清理标记后继续；`tools/pc-usb-root/` 与 `app/assets/pc-usb-root/` 的 `usb_root.sh` / `usb_root.ps1` 同步把 5 分钟等待、PARKED、exp.bootid 与 su 不可用改为提示不退出。
+- **版本/构建**：`1.41-magic9.12 (54)`；APK 28,781,414 字节，SHA-256 `53b0fe5f9652046ce905177066efa2b1f7da851488c460154177795f0a0edcdd`；v3 签名通过；`aapt2` 确认 versionCode 54 / versionName 1.41-magic9.12。
+- **实机验证（2026-12-18，Magic9 / g890797 / 外置适配包，版本 `1.41-magic9.12`）**：
+  - 覆盖安装后重启，开机约 36 秒启动 App 显示 `1.41-magic9.12`、状态“内核已匹配 外置适配包（g890797cbdad4）”；约 51 秒点击「开始提权」立即进入执行（未弹 5 分钟倒计时/等待），随后上游漏洞链触发重启（新 boot_id、uptime 36 秒，无过夜 root）。
+  - 新开机 60 秒启动 Shizuku；待 uptime 314 秒后把当前 boot_id 写入 `/data/local/tmp/cve99491/exp.bootid` 与 `/data/local/tmp/cve99491/PARKED` 模拟“本次开机已尝试 + PARKED”标记；再次点「开始提权」未被拦截，约 20 秒后（uptime 380 秒）`/proc/modules` 有 `kernelsu ... Live`、`su -c id` 为 `uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0`。
+  - 随后 USB ADB 掉线，未及读取 `getenforce` / camera devices 与 `root_history`（相机修复逻辑本版未改；如设备重连另行补充）。
 
 ## v1.41-magic9.11 (53) 多内核扩展、外置适配包与放开按钮门槛
 
@@ -125,3 +138,4 @@
 - v1.41-magic9.9 已完成本地构建、版本/签名校验，但未在设备端完成覆盖安装后的二次 UI 回归；该版仅调整版本号、仓库地址、文案与命名。
 - v1.41-magic9.10 已完成升级后 g890797 的最终 APK 干净重启实机验证（Shizuku 通道），g142 分支与 KernelSU Next 分支未在本次升级后重测；USB 电脑端 g890797 载荷未单独实测。
 - v1.41-magic9.11 的 16 个内置 125 家族适配中，仅 g890797 / AAP-125 在本机实机验证；其余 15 个内置适配（含 MLM-125）为 HOneClick 上游适配/实验状态，未在对应内核真机验证。g890797 的外置适配包路径已于 2026-12-18 实机验证成功（见上）。
+- v1.41-magic9.12 放开 5 分钟等待与同开机重试拦截，均为提示不阻断；详见下方 .12 段。

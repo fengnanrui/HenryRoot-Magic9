@@ -15,10 +15,11 @@ PARKED="$D/PARKED"
 # marker is stale and can be removed.
 if [ -f "$PARKED" ]; then
     if [ "$(cat "$PARKED")" = "$BOOT_ID" ]; then
-        echo "FAIL=parked_zombie (same boot has a held stale timer; reboot is required)"
-        exit 1
+        echo "[!] 本次开机已有 PARKED 标记（上次可能失败）；仅提示，继续尝试（如失败建议重启）"
+        rm -f "$PARKED"
+    else
+        rm -f "$PARKED"
     fi
-    rm -f "$PARKED"
 fi
 
 SO="${1:-}"

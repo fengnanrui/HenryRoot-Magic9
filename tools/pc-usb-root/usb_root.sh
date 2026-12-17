@@ -124,17 +124,17 @@ if [ -n "$MODS" ]; then
       exit 0
       ;;
   esac
-  die "KernelSU 模块已加载但 su 不可用，请重启手机后再试。"
+  echo "[!] KernelSU 模块已加载但 su 不可用（仅提示，继续尝试；如失败可重启后再试）。"
 fi
 
 BOOT_ID=$(run_shell_line "cat /proc/sys/kernel/random/boot_id 2>/dev/null")
 PARKED=$(run_shell_line "cat $WORK/PARKED 2>/dev/null")
 if [ -n "$BOOT_ID" ] && [ "$BOOT_ID" = "$PARKED" ]; then
-  die "当前开机周期存在 PARKED 标记。必须完整重启手机并等待至少 5 分钟后再试。"
+  echo "[!] 当前开机周期存在 PARKED 标记（上次可能失败）；仅提示，继续尝试。"
 fi
 RAN=$(run_shell_line "cat $WORK/exp.bootid 2>/dev/null")
 if [ -n "$BOOT_ID" ] && [ "$BOOT_ID" = "$RAN" ]; then
-  die "本次开机已经运行过一次 99491。请重启手机并等待至少 5 分钟后再试。"
+  echo "[!] 本次开机已经运行过一次 99491（仅提示，继续尝试；多次失败建议重启后再试）。"
 fi
 
 PKG_PATH=$(run_shell "pm path $PKG 2>/dev/null" | sed -n 's/^package://p' | head -n 1)
@@ -145,14 +145,7 @@ UP=$(run_shell_line "cut -d. -f1 /proc/uptime 2>/dev/null")
 if [[ "$UP" =~ ^[0-9]+$ ]]; then
   echo "已开机: $UP 秒"
   if [ "$UP" -lt 300 ]; then
-    REMAIN=$((300 - UP))
-    echo "开机不足 5 分钟，等待 $REMAIN 秒后自动继续（Ctrl+C 可取消）..."
-    while [ "$REMAIN" -gt 0 ]; do
-      printf '\r等待中... %s 秒' "$REMAIN"
-      sleep 1
-      REMAIN=$((REMAIN - 1))
-    done
-    printf '\n'
+    echo "[!] 开机不足 5 分钟（仅提示，不等待，直接继续；如失败可稍后重试）。"
   fi
 else
   echo "[!] 未读取到开机时间，继续执行。"
