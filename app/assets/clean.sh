@@ -29,6 +29,15 @@ for p in \
     "$TMP/ksu_chain.sh" \
     "$TMP/hb-manager.ko" \
     "$TMP/ko_patch" \
+    "$TMP/exp125" \
+    "$TMP/exp117" \
+    "$TMP/ko_syms-125.txt" \
+    "$TMP/ksu-template-125.ko" \
+    "$TMP/ksu-patched-125.ko" \
+    "$TMP/ksu_grant" \
+    "$TMP/ksu_grant.sh" \
+    "$TMP/root_stage.sh" \
+    "$TMP/root_id" \
     "$TMP/ksu-32767.ko" \
     "$TMP/ksud-cleanroom" \
     "$TMP/syms_kernel.txt" \

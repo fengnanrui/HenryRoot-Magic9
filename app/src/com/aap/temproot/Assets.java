@@ -29,6 +29,11 @@ public final class Assets {
         "ko-syms-6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k.txt"
     };
 
+    private static final String[] FILES_125 = {
+        "exp125", "ko_patch", "ko_syms-125.txt", "ksu-template-125.ko",
+        "ksu_grant", "ksu_grant.sh", "root_stage.sh"
+    };
+
     private static File binDir(Context ctx, String name) throws IOException {
         File d = new File(ctx.getExternalFilesDir(null), name);
         if (!d.exists() && !d.mkdirs()) throw new IOException("mkdir " + d);
@@ -55,6 +60,16 @@ public final class Assets {
         for (String n : FILES) {
             copy(ctx, n, new File(d, n));
         }
+        return d.getAbsolutePath();
+    }
+
+    /** Extract the g890797 / AAP-125 (Magic9, HOneClick 2.1-beta) payload. */
+    public static String extract125(Context ctx) throws IOException {
+        File d = binDir(ctx, "bin125");
+        for (String n : FILES_125) {
+            copy(ctx, "cve125/" + n, new File(d, n));
+        }
+        copy(ctx, "ksud", new File(d, "ksud"));
         return d.getAbsolutePath();
     }
 

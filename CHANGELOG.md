@@ -1,6 +1,32 @@
 # 更新日志（CHANGELOG）
 
-当前版本：**v1.41-magic9.9 (51)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+当前版本：**v1.41-magic9.10 (52)** · 默认 Root 管理器：**原版 KernelSU v3.3.2 官方版**
+
+## v1.41-magic9.10 (52) — 适配 MagicOS 11.0.0.130 / g890797（Magic9 / AAP-125）
+
+- **系统升级背景**：设备从 MagicOS 11.0.0.117 / g142 升级到 `11.0.0.130(C00E126R101P2)`（Android 17 / SDK 37，安全补丁 `2026-12-01`），内核变为 `6.12.81-android16-6-g890797cbdad4-abogki586174351-4k`，旧 `g142` 载荷不再匹配；升级后 `su` 不存在、SELinux Enforcing。
+- **接入 HOneClick 2.1-beta2 的 AAP-125 99491 适配**：
+  - 新增 `app/assets/cve125/`：`exp125`（`exp/AAP-125`，442248 字节，SHA-256 `d285482a5a971bc8810a85b21faed2ae8cf9451ece22932c58210740aae59087`）、`ko_patch`（420520 字节，`2d39eec056f5893c794fb7fe96cb4dc237418d961e2d83ee5f54b456aa99b36e`）、`ko_syms-125.txt`（`syms/AAP-125.txt`，7824 字节，`5d60e3d8e2c2f5262d1e19599070c0b20e82970196ce5ca70d46cee37dff229c`）、`ksu-template-125.ko`（`lkm/AAP-125.ko`，405309 字节，`fc3827ea54cc4393451a9509ef79b37fddff4649c4a5ae849277c14691679dc6`）、`ksu_grant`（`ddb5fa4ab100f49e24248423983a7875b34ffa0d3efc649a76ee5e38271e0d4f`）、`ksu_grant.sh`、`root_stage.sh`。
+  - 运行时仍使用原版 KernelSU v3.3.2 官方 `ksud`（`08f891d2…`）；`g890797` 当前仅支持原版 KernelSU 官方管理器。`g142` 流程和 KernelSU Next 支持不变。
+  - `Assets.extract125()` 解出 125 资源；`MainActivity` 新增 `REL_125`、99491 125 分支：部署到 `WORK` 与 `/data/local/tmp` 固定名，写入 `exp.bootid` 标记，执行 `./exp125 --stage pwn --no-avc --spray 512`，确认 `LOADKSU DONE module_live=1` 后执行 `ksu_grant` 并验收 `su -c id`。
+- **修复升级后目标/漏洞链未自动切换**：
+  - `loadTargetSelection()` 在已保存的目标内核与当前内核不一致且当前内核在机型库内时，优先匹配当前内核；
+  - `configureMagic9Defaults()` 不再把 Magic9 硬编码为 `g142`，改为按 `Os.uname().release` 匹配 `MODEL_VERSIONS`，并自动选用首选 99491 主链；
+  - `supportsKernel(CHAIN_99491, …)` 同时接受 `g142` 与 `g890797`；`CHAIN_53361` 仍只匹配 `g142`。
+- **UI/数据库与清理同步**：`g890797` 条目标记为“Magic9 / AAP-125（实机验证）”；漏洞链摘要、支持机型、内核载荷说明改为 `g142 / g890797 已验证`；已验证/实验数量更新为 2；`clean.sh` 增加 125 暂存文件清理。相机修复与默认勾选项未改动。
+- **版本**：`1.41-magic9.10 (52)`；APK 18399879 字节，SHA-256 `1502ab6626b997860e6c8d404a3d76bb3c371f1a0786c4ced2ce89aebde4b572`。
+
+### 实机验证（2026-12-17）
+
+1. **手动验证载荷（干净重启 + ADB shell uid 2000）**：
+   - 首次误用 HOneClick 通用 `assets/ko_syms-125.txt`（7945 字节），`exp125` 输出 `PATCHED=215 MISSING=10`，`finit_module flags=0 rc=-1 errno=8 (Exec format error)` → `module_live=0`；重启后改用 `syms/AAP-125.txt`（7824 字节），输出 `XINDEX_REPAIRED=0`、`PATCHED=225 MISSING=0`、`[ksu] finit_module flags=0 rc=0 errno=0 (Success)`、`module_live=1 enforce=1`、`LOADKSU DONE module_live=1`。
+   - `su -c id` 返回 `uid=0(root) gid=0(root) groups=0(root) ... context=u:r:ksu:s0`；`getenforce` 为 `Enforcing`；`/proc/modules` 为 `kernelsu ... Live`；`ksud 3.3.2 (uapi: 7)`。
+2. **HenryRoot App 端到端验证（干净重启 + Shizuku-NEXT）**：
+   - Shizuku-NEXT server 以 `uid=2000(shell) u:r:shell:s0` 运行（通过其 `libshizuku.so` 由电脑 ADB 启动），App 授权显示 `pingBinder=true`、`permission=GRANTED`、`server uid=2000`。
+   - 打开升级后的 App `1.41-magic9.10`，自动选中“荣耀 Magic9 / g890797 / CVE-2026-99491”；开机 334 秒点击“开始提权”，日志依次出现 `使用 g890797 / AAP-125 适配载荷（Magic9）`、`执行 CVE-2026-99491（AAP-125 / Magic9）…`、`LOADKSU DONE module_live=1`。
+   - Root 成功后：`/proc/modules` 出现 `kernelsu`；`su -c id` 为 `uid=0 ... context=u:r:ksu:s0`；`/data/adb/ksud -V` 为 `ksud 3.3.2 (uapi: 7)`；`getenforce=Enforcing`；`dumpsys media.camera` 为 `Number of camera devices: 23`。
+   - App `temp_root.xml` 的 `root_history` 写入：`[12-17 23:39:49] 越狱成功（KernelSU）`、`[12-17 23:40:08] 越狱后处理：相机已修复；荣耀遥测已处理；运营商信息收集已处理；行为认证 / 反作弊已处理；`；`target_kernel_short=g890797`、`chain=cve99491`、`manager=me.weishu.kernelsu`。
+   - 说明：电脑端 USB 脚本仍内置 g142 载荷，未在 g890797 上单独跑 USB 脚本；g890797 实机验证使用 App 内 Shizuku 通道。相机修复默认勾选并执行；本次未重复做“取消勾选 → devices 0”的对照实验。
 
 ## v1.41-magic9.9 (51) — GitHub 发布标准化
 
